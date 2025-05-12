@@ -1,0 +1,105 @@
+v4.08-4
+- Added Script ["i dunno" joke (EN)]
+- Added KouzanBrushFontOTF ["i dunno" joke (JP)]
+- Added Various Credits
+
+v3.08-4
+- Moved 8-Bit Operator Monospaced to its own category
+- Moved 8-Bit Wonder Neue to its own category
+- Added Arial [Collector's Edition PS4 Trailer]
+- Added Arial (Bold)
+- Added Arial (Italic)
+- Added Arial (Bold Italics)
+- Fixed Credit for FixedSys
+
+v2.08-4
+- Added Brandon Grotesque Bold [Collector's Edition PS4 Trailer]
+- Added Brandon Grotesque Medium (Italic) [Collector's Edition PS4 Trailer]
+- Added Brandon Grotesque Bold (Italic)
+- Added Brandon Grotesque Medium
+- Added Arial Black [Trailer]
+- Updated 8-Bit Wonder Neue (Custom Typeface)
+- Added 8-Bit Operator+ 8
+- Added 8-Bit Operator+ 8 (Bold) [Trailer]
+- Added Changelog
+- Added Font Sources
+
+v1.08-4
+- First public Build
+- Added all English In-Game Typefaces
+- Added all Japanese In-Game Typefaces
+- Added Custom Monospaced Variant of 8-Bit Operator JVE
+- Added Comic Sans MS (Bold)
+- Added Comic Sans MS (Italic)
+- Added Comic Sans MS (Bold Italics)
+- Added 8BIT WONDER [GAME OVER, HP, KR]
+- Added 8-Bit Operator+ [undertale.com, Nintendo Switch Trailer]
+- Added 8-Bit Operator+ (Bold) [undertale.com]
+- Added FixedSys [Word Search]
+- Added Size Guide for English Typeface section
+
+
+* Special thanks to the UNDERMINERS
+  community for helping out on the
+  Japanese side of the fonts!
+* And an EXTRA special thanks
+  to leader of the Discord server
+  Grossleymoo for finding
+  FOT-UDKakugoC80 M!
+* Without that contribution this
+  collection would have NEVER
+  been completed!
+
+* Please note with fnt_plain
+  & fnt_plainbig...
+* They are a collection of
+  four fonts.
+* UNDERTALE ONLY USES ONE OF THEM.
+* USE DOTUMCHE, NOT DOTUM,
+  GULIMCHE, OR GULIM.
+
+FONT SOURCES:
+fnt_comicsans:        "Comic Sans MS" by Vincent Connare                                       Standard Microsoft Font Pack
+fnt_curs:             "Mars Needs Cunnilingus" by Anna Anthropy                                https://w.itch.io/world-of-fonts
+fnt_dmg:              "Hachicro" by Masachika Yamasaki                                         https://www.dafont.com/hachicro.font
+fnt_main:             "8bitoperator JVE" by nipcen                                             https://www.dafont.com/8bitoperator-jve-old1.font
+fnt_maintext:         "8bitoperator JVE" by nipcen                                             https://www.dafont.com/8bitoperator-jve-old1.font
+fnt_papyrus:          "Papyrus" by Christopher Costello                                        Standard Microsoft Font Pack
+fnt_plain:            "DotumChe" by HanYang I&C                                                Standard Microsoft Font Pack
+fnt_plainbig:         "DotumChe" by HanYang I&C                                                Standard Microsoft Font Pack
+fnt_small:            "Crypt Of Tommorow" by Anna Anthropy                                     https://w.itch.io/world-of-fonts
+fnt_wingdings:        "Wingdings" by Charles Bigelow & Kris Holmes                             Standard Microsoft Font Pack
+
+fnt_ja_comicsans:     "HappyRuikaSeikyo-07" by Yutaka Satoh                                    https://en.m.fontke.com/font/10439115/
+fnt_ja_comicsans_big: "HappyRuikaSeikyo-07" by Yutaka Satoh                                    https://en.m.fontke.com/font/10439115/
+fnt_ja_curs:          "JF Dot Shinonome Gothic 16" by The Electric Font Open Laboratory        https://en.m.fontke.com/font/10719778/
+fnt_ja_main:          "JF Dot Shinonome Gothic 14" by The Electric Font Open Laboratory        https://en.m.fontke.com/font/10719767/
+fnt_ja_maintext:      "JF Dot Shinonome Gothic 14" by The Electric Font Open Laboratory        https://en.m.fontke.com/font/10719767/
+fnt_ja_papyrus:       "Tanuki Permanent Marker" by TanukiZamurai                               https://tanukifont.com/tanuki-permanent-marker/
+fnt_ja_papyrus_btl:   "Tanuki Permanent Marker" by TanukiZamurai                               https://tanukifont.com/tanuki-permanent-marker/
+fnt_ja_plain:         "Universal Design Kakugo Condensed 80 M" by Fontworks Inc.               https://en.m.fontke.com/font/47388347/
+fnt_ja_plainbig:      "Universal Design Kakugo Condensed 80 M" by Fontworks Inc.               https://en.m.fontke.com/font/47388347/
+fnt_ja_plainsmall:    "Universal Design Kakugo Condensed 80 M" by Fontworks Inc.               https://en.m.fontke.com/font/47388347/
+
+fnt_collectors:       "Brandon Grotesque Bold" by Hannes Von Döhren                            https://fontsempire.com/font/brandon-grotesque-font-download/
+fnt_collectors_i:     "Brandon Grotesque Bold" by Hannes Von Döhren                            https://fontsempire.com/font/brandon-grotesque-font-download/
+fnt_collectorsthin:   "Brandon Grotesque Medium" by Hannes Von Döhren                          https://fontsempire.com/font/brandon-grotesque-font-download/
+fnt_collectorsthin_i: "Brandon Grotesque Medium" by Hannes Von Döhren                          https://fontsempire.com/font/brandon-grotesque-font-download/
+fnt_comicsans_i:      "Comic Sans MS" (Italics) by Vincent Connare                             Standard Microsoft Font Pack
+fnt_comicsans_n:      "Comic Sans MS" (Regular) by Vincent Connare                             Standard Microsoft Font Pack
+fnt_comicsans_z:      "Comic Sans MS" (Bold Italics) by Vincent Connare                        Standard Microsoft Font Pack
+fnt_cursive:          "Script" by Unknown                                                      Standard Microsoft Font Pack
+fnt_cursive_jp:       "KouzanBrushFontOTF" by Aoyagi Kouzan                                    https://en.m.fontke.com/font/10359154/
+fnt_disclaimer:       "Arial" (Regular) by Robin Nicholas & Patricia Saunders                  Standard Microsoft Font Pack
+fnt_disclaimer_b:     "Arial" (Bold) by Robin Nicholas & Patricia Saunders                     Standard Microsoft Font Pack
+fnt_disclaimer_bi:    "Arial" (Bold Italics) by Robin Nicholas & Patricia Saunders             Standard Microsoft Font Pack
+fnt_disclaimer_i:     "Arial" (Italics) by Robin Nicholas & Patricia Saunders                  Standard Microsoft Font Pack
+fnt_fate:             "Imprint MT Shadow" by The Monotype Corporation                          Standard Microsoft Font Pack
+fnt_gamefootage:      "Arial Black" by Robin Nicholas & Patricia Saunders                      Standard Microsoft Font Pack
+fnt_gameover:         "8-Bit Wonder" by Joiro Hatyaga                                          https://www.dafont.com/8bit-wonder.font
+fnt_napstablook:      "Slanted" by Anna Anthropy                                               https://w.itch.io/world-of-fonts
+fnt_trailer:          "8-Bit Operator+ 8" by Grand Chaos Productions                           https://fonts2u.com/8-bit-operator-8-regular.font
+fnt_trailerbold:      "8-Bit Operator+ 8" (Bold) by Grand Chaos Productions                    https://fonts2u.com/8-bit-operator-8-bold.font
+fnt_website:          "8-Bit Operator+" by Grand Chaos Productions                             https://fonts2u.com/8-bit-operator-regular.font
+fnt_websitebold:      "8-Bit Operator+" (Bold) by Grand Chaos Productions                      https://fonts2u.com/8-bit-operator-bold.font
+fnt_wordsearch:       "FixedSys" by Bitstream Inc.                                             Standard Microsoft Font Pack
