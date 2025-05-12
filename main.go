@@ -23,11 +23,11 @@ func main() {
 		Texture: rl.LoadTexture("./img/colever.png"),
 		Pos: rl.Vector2{X: 0, Y: 0},
 	}
-	var font = rl.LoadFont("./font/fnt_main.ttf")
+	var font = rl.LoadFont("./font/DTM-Mono.otf")
 	var testString = [3]string{	
-		"*  Only  the  fearless  may  proceed.",
-		"*  Brave  ones,   foolish  ones.",
-		"*  Both  walk  not  the  middle  road.",
+		"* Only the fearless may proceed.",
+		"* Brave ones, foolish ones.",
+		"* Both walk not the middle road.",
 	}
 	var texttest = rl.LoadTexture("./img/texttest.png")
 	var drawTestText = true
@@ -52,7 +52,7 @@ func main() {
 			player.Draw()
 			if (drawTestText) {
 				for i, str := range testString {
-					rl.DrawTextEx(font, str, rl.Vector2{X: 60, Y: 340 + 36*float32(i)}, 32, 1.8, rl.White)
+					rl.DrawTextEx(font, str, rl.Vector2{X: 60, Y: 340 + 36*float32(i)}, 32, 0, rl.White)
 				}
 			}
 		rl.EndDrawing()
