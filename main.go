@@ -22,8 +22,10 @@ func main() {
 		ResX = 320
 		ResY = 240
 		RenderScale = 2
-		TextboxStartX = 30
-		TextboxStartY = 170
+		TextStartX = 30
+		TextStartY = 170
+		TextBoxX = 16
+		TextBoxY = 160
 		CollTestX = 100
 		CollTestY = 120
 	)
@@ -50,6 +52,7 @@ func main() {
 		mono = rl.LoadFont("./fnt/DTM-Mono.otf")
 		screenshot = rl.LoadTexture("./img/collisiontest-clean.png")
 		textSound = rl.LoadSound("./snd/snd_text1.wav")
+		textBox = rl.LoadTexture("./img/textbox.png")
 		collisionBlockImg = rl.LoadTexture("./img/solidsmall.png") // TEMP
 	)
 	_ = font // TEMP
@@ -103,8 +106,9 @@ func main() {
 			}
 			player.Draw()
 			if drawTestText {
+				rl.DrawTexture(textBox, TextBoxX, TextBoxY, rl.White)
 				var strSlice = TestString[:textIncrement + 1]
-				rl.DrawTextEx(mono, strSlice, rl.NewVector2(TextboxStartX, TextboxStartY), TextSize, 0, rl.White)
+				rl.DrawTextEx(mono, strSlice, rl.NewVector2(TextStartX, TextStartY), TextSize, 0, rl.White)
 				if textIncrement < len(TestString) - 1 {
 					switch strSlice[textIncrement] {
 						case ' ':
