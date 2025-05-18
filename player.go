@@ -49,22 +49,9 @@ func (p *Player) Update() {
 func (p *Player) Draw() {
 	rl.DrawTexturePro(
 		p.Texture,
-		rl.Rectangle{
-			X: 0,
-			Y: 0,
-			Width: PlayerSpriteWidth,
-			Height: PlayerSpriteHeight,
-		},
-		rl.Rectangle{
-			X: p.Pos.X,
-			Y: p.Pos.Y,
-			Width: PlayerSpriteWidth,
-			Height: PlayerSpriteHeight,
-		},
-		rl.Vector2{
-			X: PlayerSpriteWidth/2,
-			Y: PlayerSpriteHeight/2,
-		},
+		rl.NewRectangle(0, 0, PlayerSpriteWidth, PlayerSpriteHeight),
+		rl.NewRectangle(p.Pos.X, p.Pos.Y, PlayerSpriteWidth, PlayerSpriteHeight),
+		rl.NewVector2(PlayerSpriteWidth/2, PlayerSpriteHeight/2),
 		0,
 		rl.White,
 	)
