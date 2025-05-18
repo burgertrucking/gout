@@ -4,7 +4,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-const MoveSpeed = 6
+const MoveSpeed = 3
 const PlayerSpriteWidth = 20
 const PlayerSpriteHeight = 31
 type Player struct {
@@ -58,12 +58,12 @@ func (p *Player) Draw() {
 		rl.Rectangle{
 			X: p.Pos.X,
 			Y: p.Pos.Y,
-			Width: PixelSpriteScale*PlayerSpriteWidth,
-			Height: PixelSpriteScale*PlayerSpriteHeight,
+			Width: PlayerSpriteWidth,
+			Height: PlayerSpriteHeight,
 		},
 		rl.Vector2{
-			X: PixelSpriteScale*PlayerSpriteWidth/2,
-			Y: PixelSpriteScale*PlayerSpriteHeight/2,
+			X: PlayerSpriteWidth/2,
+			Y: PlayerSpriteHeight/2,
 		},
 		0,
 		rl.White,
