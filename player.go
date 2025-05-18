@@ -32,7 +32,7 @@ func (p *Player) Update() {
 
 	// TODO: check collisions
 	p.Pos = rl.Vector2Add(p.Pos, moveVec)
-	p.BBox = rl.NewRectangle(p.Pos.X - PlayerSpriteWidth/2, p.Pos.Y + 3, 20, 14) // TEMP: width/height are constant, maybe set in init. also idk why you add by 3 here tbh
+	p.BBox = rl.NewRectangle(p.Pos.X, p.Pos.Y + 18, 20, 14) // TEMP: width/height are constant, maybe set in init
 
 	// STUB for other keys
 	if rl.IsKeyPressed(rl.KeyZ) || rl.IsKeyPressed(rl.KeyEnter) {
@@ -56,7 +56,7 @@ func (p *Player) Draw() {
 		p.Texture,
 		rl.NewRectangle(0, 0, PlayerSpriteWidth, PlayerSpriteHeight),
 		rl.NewRectangle(p.Pos.X, p.Pos.Y, PlayerSpriteWidth, PlayerSpriteHeight),
-		rl.NewVector2(PlayerSpriteWidth/2, PlayerSpriteHeight/2),
+		rl.Vector2Zero(),
 		0,
 		rl.White,
 	)

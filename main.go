@@ -18,6 +18,10 @@ func main() {
 		RenderScale = 2
 		TextboxStartX = 30
 		TextboxStartY = 170
+		LLCollTestX = 60 // in collisiontest.png, where frisk hits the lower left wall
+		LLCollTestY = 168
+		URCollTestX = 180 // where frisk hits the upper right wall (although pressing up+left) FIXME: this is wrong tho
+		URCollTestY = 61
 	)
 
 	rl.SetTraceLogLevel(rl.LogDebug)
@@ -32,7 +36,7 @@ func main() {
 	// Entities
 	var player Actor = &Player{
 		Texture: rl.LoadTexture("./img/colever.png"),
-		Pos: rl.NewVector2(70, 183),
+		Pos: rl.NewVector2(URCollTestX, URCollTestY),
 	}
 	// Resources
 	var (
