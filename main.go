@@ -32,7 +32,9 @@ func main() {
 		"* Brave ones, foolish ones.",
 		"* Both walk not the middle road.",
 	}
-	var screenshot = rl.LoadTexture("./img/collisiontest.png")
+	_ = testString // TEMP
+	var testString2 = "* Only the fearless may proceed.\n* Brave ones, foolish ones.\n* Both walk not the middle road." // lol
+	var screenshot = rl.LoadTexture("./img/texttest.png")
 	var drawTestText = false
 	var drawTestImg = true
 
@@ -54,9 +56,10 @@ func main() {
 			}
 			player.Draw()
 			if drawTestText {
-				for i, str := range testString {
-					rl.DrawTextEx(mono, str, rl.Vector2{X: 60, Y: 340 + 36*float32(i)}, 32, 0, rl.White)
-				}
+				// for i, str := range testString {
+				// 	rl.DrawTextEx(mono, str, rl.Vector2{X: 60, Y: 340 + 36*float32(i)}, 32, 0, rl.White)
+				// }
+				rl.DrawTextEx(mono, testString2, rl.Vector2{X: 60, Y: 340+2}, 32, 0, rl.White)
 			}
 		rl.EndDrawing()
 	}
