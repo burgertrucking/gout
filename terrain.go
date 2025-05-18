@@ -10,7 +10,7 @@ type Terrain interface {
 
 type TerrainSolid struct {
 	BBox rl.Rectangle
-	Type SolidType
+	Type SolidType // NOTE: currently unused
 }
 
 func (t TerrainSolid) CheckCollision(collider rl.Rectangle) bool {

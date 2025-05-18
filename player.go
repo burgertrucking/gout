@@ -32,13 +32,16 @@ func (p *Player) Update() {
 
 	moveVec := rl.Vector2Scale(inputVec, MoveSpeed)
 	newPos := rl.Vector2Add(p.Pos, moveVec)
+	// FIXME: idk about bbox duplication here, make collision code better instead
 	newBBoxX := rl.NewRectangle(newPos.X, p.Pos.Y + 18, 20, 14)
 	newBBoxY := rl.NewRectangle(p.Pos.X, newPos.Y + 18, 20, 14)
-	if collisionBlock.CheckCollision(newBBoxX) {
-		newPos.X = p.Pos.X
-	}
-	if collisionBlock.CheckCollision(newBBoxY) {
-		newPos.Y = p.Pos.Y
+	for i := range len(collisionBlocks) {
+		if collisionBlocks[i].CheckCollision(newBBoxX) {
+			newPos.X = p.Pos.X
+		}
+		if collisionBlocks[i].CheckCollision(newBBoxY) {
+			newPos.Y = p.Pos.Y
+		}
 	}
 	p.Pos = newPos
 	p.BBox = rl.NewRectangle(p.Pos.X, p.Pos.Y + 18, 20, 14) // TEMP: width/height are constant, maybe set in init
@@ -70,6 +73,8 @@ func (p *Player) Draw() {
 		rl.White,
 	)
 
-	// TEMP: draw bbox
-	rl.DrawRectangleLinesEx(p.BBox, 1, rl.Green)
+	// TEMP: draw bbox, dependent on global declared in main.go
+	if drawCollisionHitboxes {
+		rl.DrawRectangleLinesEx(p.BBox, 1, rl.Green)
+	}
 }

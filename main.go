@@ -4,11 +4,11 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-// HACK: lmao global go brr
-var collisionBlock = TerrainSolid{
-	BBox: rl.NewRectangle(40, 180, TileSize, TileSize),
-	Type: SolidType(Single),
-}
+// HACK: lmao globals go brr
+var (
+	collisionBlocks []TerrainSolid
+	drawCollisionHitboxes = false
+)
 
 type Actor interface {
 	Update()
@@ -24,10 +24,8 @@ func main() {
 		RenderScale = 2
 		TextboxStartX = 30
 		TextboxStartY = 170
-		LLCollTestX = 60 // in collisiontest.png, where frisk hits the lower left wall
-		LLCollTestY = 168
-		URCollTestX = 180 // where frisk hits the upper right wall (although pressing up+left) FIXME: this is wrong tho
-		URCollTestY = 61
+		CollTestX = 100
+		CollTestY = 120
 	)
 
 	rl.SetTraceLogLevel(rl.LogDebug)
@@ -42,19 +40,23 @@ func main() {
 	// Entities
 	var player Actor = &Player{
 		Texture: rl.LoadTexture("./img/colever.png"),
-		Pos: rl.NewVector2(LLCollTestX, LLCollTestY),
+		Pos: rl.NewVector2(CollTestX, CollTestY),
 	}
+	addCollisionBlocks()
+
 	// Resources
 	var (
 		font = rl.LoadFont("./fnt/DTM-Sans.otf")
 		mono = rl.LoadFont("./fnt/DTM-Mono.otf")
-		screenshot = rl.LoadTexture("./img/collisiontest.png")
+		screenshot = rl.LoadTexture("./img/collisiontest-clean.png")
 		textSound = rl.LoadSound("./snd/snd_text1.wav")
 		collisionBlockImg = rl.LoadTexture("./img/solidsmall.png") // TEMP
 	)
 	_ = font // TEMP
+
 	// Data
 	const TestString = "* Only the fearless may proceed.\n* Brave ones, foolish ones.\n* Both walk not the middle road."
+
 	// Variables and Structures
 	var (
 		drawTestText = false
@@ -77,6 +79,9 @@ func main() {
 		if rl.IsKeyPressed(rl.KeyR) {
 			textIncrement = 0
 		}
+		if rl.IsKeyPressed(rl.KeyH) {
+			drawCollisionHitboxes = !drawCollisionHitboxes
+		}
 
 		// Draw
 		rl.BeginTextureMode(renderTexture)
@@ -84,9 +89,19 @@ func main() {
 			if drawTestImg {
 				rl.DrawTextureEx(screenshot, rl.Vector2Zero(), 0, 0.5, rl.White)
 			}
+			if drawCollisionHitboxes {
+				for i := range len(collisionBlocks) {
+					rl.DrawTexturePro(
+						collisionBlockImg,
+						rl.NewRectangle(0, 0, TileSize, TileSize),
+						collisionBlocks[i].BBox,
+						rl.Vector2Zero(),
+						0,
+						rl.White,
+					)
+				}
+			}
 			player.Draw()
-			rl.DrawTexture(collisionBlockImg, collisionBlock.BBox.ToInt32().X, collisionBlock.BBox.ToInt32().Y, rl.White)
-			// draw text
 			if drawTestText {
 				var strSlice = TestString[:textIncrement + 1]
 				rl.DrawTextEx(mono, strSlice, rl.NewVector2(TextboxStartX, TextboxStartY), TextSize, 0, rl.White)
@@ -107,4 +122,62 @@ func main() {
 			rl.DrawTexturePro(renderTexture.Texture, renderSource, renderDest, rl.Vector2Zero(), 0, rl.White)
 		rl.EndDrawing()
 	}
+}
+
+// HACK: declaring collision blocks individually is kinda bad, and so is setting the sizes individually (type doesnt do anything)
+func addCollisionBlocks() {
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(40, 180, TileSize, TileSize),
+		// Type: SolidType(Single),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(20, 160, 2*TileSize, TileSize),
+		// Type: SolidType(Double),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(20, 100, 2*TileSize, TileSize),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(40, 80, TileSize, TileSize),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(40, 80, TileSize, TileSize),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(140, 80, TileSize, TileSize),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(160, 80, TileSize, TileSize),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(140, 100, 2*TileSize, TileSize),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(140, 160, 2*TileSize, TileSize),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(140, 180, TileSize, TileSize),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(160, 180, TileSize, TileSize),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(260, 80, TileSize, TileSize),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(260, 100, 2*TileSize, TileSize),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(260, 160, 2*TileSize, TileSize),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(260, 180, TileSize, TileSize),
+	})
+	// these are room-wide blocks in the original, instead replaced with effective length
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(60, 60, 10*TileSize, TileSize),
+	})
+	collisionBlocks = append(collisionBlocks, TerrainSolid{
+		BBox: rl.NewRectangle(60, 200, 10*TileSize, TileSize),
+	})
 }
