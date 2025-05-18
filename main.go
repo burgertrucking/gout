@@ -4,6 +4,12 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+// HACK: lmao global go brr
+var collisionBlock = TerrainSolid{
+	BBox: rl.NewRectangle(40, 180, TileSize, TileSize),
+	Type: SolidType(Single),
+}
+
 type Actor interface {
 	Update()
 	Draw()
@@ -36,7 +42,7 @@ func main() {
 	// Entities
 	var player Actor = &Player{
 		Texture: rl.LoadTexture("./img/colever.png"),
-		Pos: rl.NewVector2(URCollTestX, URCollTestY),
+		Pos: rl.NewVector2(LLCollTestX, LLCollTestY),
 	}
 	// Resources
 	var (
@@ -44,6 +50,7 @@ func main() {
 		mono = rl.LoadFont("./fnt/DTM-Mono.otf")
 		screenshot = rl.LoadTexture("./img/collisiontest.png")
 		textSound = rl.LoadSound("./snd/snd_text1.wav")
+		collisionBlockImg = rl.LoadTexture("./img/solidsmall.png") // TEMP
 	)
 	_ = font // TEMP
 	// Data
@@ -78,6 +85,8 @@ func main() {
 				rl.DrawTextureEx(screenshot, rl.Vector2Zero(), 0, 0.5, rl.White)
 			}
 			player.Draw()
+			rl.DrawTexture(collisionBlockImg, collisionBlock.BBox.ToInt32().X, collisionBlock.BBox.ToInt32().Y, rl.White)
+			// draw text
 			if drawTestText {
 				var strSlice = TestString[:textIncrement + 1]
 				rl.DrawTextEx(mono, strSlice, rl.NewVector2(TextboxStartX, TextboxStartY), TextSize, 0, rl.White)

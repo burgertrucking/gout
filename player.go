@@ -17,22 +17,29 @@ type Player struct {
 }
 
 func (p *Player) Update() {
-	var moveVec rl.Vector2
+	var inputVec rl.Vector2
 	// not sure if movement works exactly like UT, don't have n-key rollover keyboard to test atm
 	if rl.IsKeyDown(rl.KeyUp) {
-		moveVec.Y -= MoveSpeed
+		inputVec.Y -= 1
 	} else if rl.IsKeyDown(rl.KeyDown) {
-		moveVec.Y += MoveSpeed
+		inputVec.Y += 1
 	}
 	if rl.IsKeyDown(rl.KeyLeft) {
-		moveVec.X -= MoveSpeed
+		inputVec.X -= 1
 	} else if rl.IsKeyDown(rl.KeyRight) {
-		moveVec.X += MoveSpeed
+		inputVec.X += 1
 	}
 
-	// TODO: check collisions
+	moveVec := rl.Vector2Scale(inputVec, MoveSpeed)
+	oldPos := p.Pos
 	p.Pos = rl.Vector2Add(p.Pos, moveVec)
+	// NOTE: bbox renders according to calculated position here
 	p.BBox = rl.NewRectangle(p.Pos.X, p.Pos.Y + 18, 20, 14) // TEMP: width/height are constant, maybe set in init
+	// TEMP: testing collision with rectangle
+	if collisionBlock.CheckCollision(p.BBox) {
+		// TODO: add sliding
+		p.Pos = oldPos
+	}
 
 	// STUB for other keys
 	if rl.IsKeyPressed(rl.KeyZ) || rl.IsKeyPressed(rl.KeyEnter) {

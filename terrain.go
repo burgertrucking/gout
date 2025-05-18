@@ -1,0 +1,81 @@
+package main
+
+import (
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
+
+type Terrain interface {
+	CheckCollision(collider rl.Rectangle) bool
+}
+
+type TerrainSolid struct {
+	BBox rl.Rectangle
+	Type SolidType
+}
+
+func (t TerrainSolid) CheckCollision(collider rl.Rectangle) bool {
+	// NOTE: may want to change this to return two different collisions, x and y (for eg. move and slide)
+	return rl.CheckCollisionRecs(collider, t.BBox)
+}
+
+type TerrainSlope struct {
+	Pos rl.Vector2
+	Type SlopeType
+}
+
+func (t TerrainSlope) CheckCollision(collider rl.Rectangle) bool {
+	var point, p1, p2, p3 rl.Vector2
+	switch t.Type {
+		case UpLeft:
+			point = rl.NewVector2(collider.X, collider.Y)
+			p1 = t.Pos
+			p2 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, 0))
+			p3 = rl.Vector2Add(t.Pos, rl.NewVector2(0, TileSize))
+		// STUB fill in later
+		case UpRight:
+			point = rl.NewVector2(collider.X + collider.Width, collider.Y)
+			p1 = t.Pos
+			p2 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, 0))
+			p3 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, TileSize))
+		case DownLeft:
+			point = rl.NewVector2(collider.X, collider.Y + collider.Height)
+			p1 = t.Pos
+			p2 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, TileSize))
+			p3 = rl.Vector2Add(t.Pos, rl.NewVector2(0, TileSize))
+		case DownRight:
+			point = rl.NewVector2(collider.X + collider.Width, collider.Y + collider.Height)
+			p1 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, 0))
+			p2 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, TileSize))
+			p3 = rl.Vector2Add(t.Pos, rl.NewVector2(0, TileSize))
+	}
+	return rl.CheckCollisionPointTriangle(point, p1, p2, p3)
+}
+
+const (
+	TileSize = 20
+)
+
+// enum for tile width multiplier
+type TileWidth int
+const (
+	Single TileWidth = iota + 1
+	Double
+	Triple
+)
+
+// enum for solid type
+type SolidType int
+const (
+	Square SolidType = iota
+	Wide
+	Long
+)
+
+// enum for slope type
+type SlopeType int
+const (
+	UpLeft SlopeType = iota
+	UpRight
+	DownLeft
+	DownRight
+)
