@@ -82,7 +82,7 @@ func main() {
 		if rl.IsKeyPressed(rl.KeyR) {
 			textIncrement = 0
 		}
-		if rl.IsKeyPressed(rl.KeyH) {
+		if rl.IsKeyPressed(rl.KeyV) {
 			drawCollisionHitboxes = !drawCollisionHitboxes
 		}
 
@@ -90,7 +90,7 @@ func main() {
 		rl.BeginTextureMode(renderTexture)
 			rl.ClearBackground(rl.DarkGray)
 			if drawTestImg {
-				rl.DrawTextureEx(screenshot, rl.Vector2Zero(), 0, 0.5, rl.White)
+				rl.DrawTexture(screenshot, 0, 0, rl.White)
 			}
 			if drawCollisionHitboxes {
 				for i := range len(collisionBlocks) {
@@ -106,7 +106,11 @@ func main() {
 			}
 			player.Draw()
 			if drawTestText {
-				rl.DrawTexture(textBox, TextBoxX, TextBoxY, rl.White)
+				rl.DrawTexturePro(textBox,
+					rl.NewRectangle(0, 0, float32(textBox.Width), float32(textBox.Height)),
+					rl.NewRectangle(TextBoxX, TextBoxY, float32(textBox.Width), float32(textBox.Height)),
+					rl.Vector2Zero(), 0, rl.White,
+				)
 				var strSlice = TestString[:textIncrement + 1]
 				rl.DrawTextEx(mono, strSlice, rl.NewVector2(TextStartX, TextStartY), TextSize, 0, rl.White)
 				if textIncrement < len(TestString) - 1 {
