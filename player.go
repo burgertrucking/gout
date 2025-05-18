@@ -13,17 +13,31 @@ type Player struct {
 }
 
 func (p *Player) Update() {
+	var moveVec rl.Vector2
+	// not sure if movement works exactly like UT, don't have n-key rollover keyboard to test atm
 	if rl.IsKeyDown(rl.KeyUp) {
-		p.Pos.Y -= MoveSpeed
-	}
-	if rl.IsKeyDown(rl.KeyDown) {
-		p.Pos.Y += MoveSpeed
+		moveVec.Y -= MoveSpeed
+	} else if rl.IsKeyDown(rl.KeyDown) {
+		moveVec.Y += MoveSpeed
 	}
 	if rl.IsKeyDown(rl.KeyLeft) {
-		p.Pos.X -= MoveSpeed
+		moveVec.X -= MoveSpeed
+	} else if rl.IsKeyDown(rl.KeyRight) {
+		moveVec.X += MoveSpeed
 	}
-	if rl.IsKeyDown(rl.KeyRight) {
-		p.Pos.X += MoveSpeed
+
+	// TODO: check collisions
+	p.Pos = rl.Vector2Add(p.Pos, moveVec)
+
+	// STUB for other keys
+	if rl.IsKeyPressed(rl.KeyZ) || rl.IsKeyPressed(rl.KeyEnter) {
+		rl.TraceLog(rl.LogDebug, "player pressed interact")
+	}
+	if rl.IsKeyPressed(rl.KeyX) || rl.IsKeyPressed(rl.KeyRightShift) || rl.IsKeyPressed(rl.KeyLeftShift) {
+		rl.TraceLog(rl.LogDebug, "player pressed back")
+	}
+	if rl.IsKeyPressed(rl.KeyC) || rl.IsKeyPressed(rl.KeyRightControl) || rl.IsKeyPressed(rl.KeyLeftControl) {
+		rl.TraceLog(rl.LogDebug, "player pressed menu")
 	}
 
 	// TEMP debug
