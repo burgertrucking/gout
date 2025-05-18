@@ -20,6 +20,8 @@ func main() {
 
 	rl.InitWindow(ResX*RenderScale, ResY*RenderScale, "ut thing")
 	defer rl.CloseWindow()
+	rl.InitAudioDevice()
+	defer rl.CloseAudioDevice()
 
 	rl.SetTargetFPS(TargetFps)
 
@@ -29,15 +31,17 @@ func main() {
 		Pos: rl.NewVector2(70, 183),
 	}
 	// Resources
-	var font = rl.LoadFont("./font/DTM-Sans.otf")
+	var font = rl.LoadFont("./fnt/DTM-Sans.otf")
 	_ = font // TEMP
-	var mono = rl.LoadFont("./font/DTM-Mono.otf")
+	var mono = rl.LoadFont("./fnt/DTM-Mono.otf")
 	var screenshot = rl.LoadTexture("./img/texttest.png")
+	var textSound = rl.LoadSound("./snd/snd_text1.wav")
 	// Data
 	const TestString = "* Only the fearless may proceed.\n* Brave ones, foolish ones.\n* Both walk not the middle road."
 	// Variables and Structures
 	var drawTestText = false
 	var drawTestImg = true
+	var textIncrement = 0
 	var renderTexture = rl.LoadRenderTexture(ResX, ResY)
 	var renderSource = rl.NewRectangle(0, 0, float32(renderTexture.Texture.Width), -float32(renderTexture.Texture.Height))
 	var renderDest = rl.NewRectangle(0, 0,renderSource.Width*RenderScale,renderSource.Height*RenderScale)
@@ -51,6 +55,9 @@ func main() {
 		if rl.IsKeyPressed(rl.KeyG) {
 			drawTestImg = !drawTestImg
 		}
+		if rl.IsKeyPressed(rl.KeyR) {
+			textIncrement = 0
+		}
 
 		// Draw
 		rl.BeginTextureMode(renderTexture)
@@ -60,7 +67,19 @@ func main() {
 			}
 			player.Draw()
 			if drawTestText {
-				rl.DrawTextEx(mono, TestString, rl.NewVector2(30, 170), TextSize, 0, rl.White)
+				var strSlice = TestString[:textIncrement + 1]
+				rl.DrawTextEx(mono, strSlice, rl.NewVector2(30, 170), TextSize, 0, rl.White)
+				if textIncrement < len(TestString) - 1 {
+					switch strSlice[textIncrement] {
+						case ' ':
+						case '*':
+						case '\n':
+							break
+						default:
+							rl.PlaySound(textSound)
+					}
+					textIncrement++
+				}
 			}
 		rl.EndTextureMode()
 		rl.BeginDrawing()
