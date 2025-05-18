@@ -4,11 +4,15 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-const MoveSpeed = 3
-const PlayerSpriteWidth = 20
-const PlayerSpriteHeight = 31
+const (
+	MoveSpeed = 3 // NOTE: There's movement acceleration, on the first frame of movement it's 2
+	PlayerSpriteWidth = 20
+	PlayerSpriteHeight = 31
+)
+
 type Player struct {
 	Texture rl.Texture2D
+	BBox rl.Rectangle
 	Pos rl.Vector2
 }
 
@@ -28,6 +32,7 @@ func (p *Player) Update() {
 
 	// TODO: check collisions
 	p.Pos = rl.Vector2Add(p.Pos, moveVec)
+	p.BBox = rl.NewRectangle(p.Pos.X - PlayerSpriteWidth/2, p.Pos.Y + 3, 20, 14) // TEMP: width/height are constant, maybe set in init. also idk why you add by 3 here tbh
 
 	// STUB for other keys
 	if rl.IsKeyPressed(rl.KeyZ) || rl.IsKeyPressed(rl.KeyEnter) {
@@ -42,7 +47,7 @@ func (p *Player) Update() {
 
 	// TEMP debug
 	if rl.IsKeyPressed(rl.KeyP) {
-		rl.TraceLog(rl.LogDebug, "player position %.0f, %.0f", p.Pos.X, p.Pos.Y)
+		rl.TraceLog(rl.LogDebug, "player position %.3f, %.3f", p.Pos.X, p.Pos.Y)
 	}
 }
 
@@ -55,4 +60,7 @@ func (p *Player) Draw() {
 		0,
 		rl.White,
 	)
+
+	// TEMP: draw bbox
+	rl.DrawRectangleLinesEx(p.BBox, 1, rl.Green)
 }

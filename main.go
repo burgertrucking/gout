@@ -10,11 +10,15 @@ type Actor interface {
 }
 
 func main() {
-	const TargetFps = 30
-	const TextSize = 16
-	const ResX = 320
-	const ResY = 240
-	const RenderScale = 2
+	const (
+		TargetFps = 30
+		TextSize = 16
+		ResX = 320
+		ResY = 240
+		RenderScale = 2
+		TextboxStartX = 30
+		TextboxStartY = 170
+	)
 
 	rl.SetTraceLogLevel(rl.LogDebug)
 
@@ -31,20 +35,24 @@ func main() {
 		Pos: rl.NewVector2(70, 183),
 	}
 	// Resources
-	var font = rl.LoadFont("./fnt/DTM-Sans.otf")
+	var (
+		font = rl.LoadFont("./fnt/DTM-Sans.otf")
+		mono = rl.LoadFont("./fnt/DTM-Mono.otf")
+		screenshot = rl.LoadTexture("./img/collisiontest.png")
+		textSound = rl.LoadSound("./snd/snd_text1.wav")
+	)
 	_ = font // TEMP
-	var mono = rl.LoadFont("./fnt/DTM-Mono.otf")
-	var screenshot = rl.LoadTexture("./img/texttest.png")
-	var textSound = rl.LoadSound("./snd/snd_text1.wav")
 	// Data
 	const TestString = "* Only the fearless may proceed.\n* Brave ones, foolish ones.\n* Both walk not the middle road."
 	// Variables and Structures
-	var drawTestText = false
-	var drawTestImg = true
-	var textIncrement = 0
-	var renderTexture = rl.LoadRenderTexture(ResX, ResY)
-	var renderSource = rl.NewRectangle(0, 0, float32(renderTexture.Texture.Width), -float32(renderTexture.Texture.Height))
-	var renderDest = rl.NewRectangle(0, 0,renderSource.Width*RenderScale,renderSource.Height*RenderScale)
+	var (
+		drawTestText = false
+		drawTestImg = true
+		textIncrement = 0
+		renderTexture = rl.LoadRenderTexture(ResX, ResY)
+		renderSource = rl.NewRectangle(0, 0, float32(renderTexture.Texture.Width), -float32(renderTexture.Texture.Height))
+		renderDest = rl.NewRectangle(0, 0,renderSource.Width*RenderScale,renderSource.Height*RenderScale)
+	)
 
 	for !rl.WindowShouldClose() {
 		// Update
@@ -68,7 +76,7 @@ func main() {
 			player.Draw()
 			if drawTestText {
 				var strSlice = TestString[:textIncrement + 1]
-				rl.DrawTextEx(mono, strSlice, rl.NewVector2(30, 170), TextSize, 0, rl.White)
+				rl.DrawTextEx(mono, strSlice, rl.NewVector2(TextboxStartX, TextboxStartY), TextSize, 0, rl.White)
 				if textIncrement < len(TestString) - 1 {
 					switch strSlice[textIncrement] {
 						case ' ':
