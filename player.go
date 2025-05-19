@@ -9,6 +9,8 @@ const (
 	MoveSpeed = 3
 	PlayerSpriteWidth = 20
 	PlayerSpriteHeight = 31
+	PlayerBBoxHeight = 14
+	PlayerBBoxYOffset = 18
 )
 
 type Player struct {
@@ -43,8 +45,8 @@ func (p *Player) Update() {
 	p.Vel = rl.Vector2Scale(inputVec, speed)
 	newPos := rl.Vector2Add(p.Pos, p.Vel)
 	// FIXME: idk about bbox duplication here, make collision code better instead
-	newBBoxX := rl.NewRectangle(newPos.X, p.Pos.Y + 18, 20, 14)
-	newBBoxY := rl.NewRectangle(p.Pos.X, newPos.Y + 18, 20, 14)
+	newBBoxX := rl.NewRectangle(newPos.X, p.Pos.Y + PlayerBBoxYOffset, PlayerSpriteWidth, PlayerBBoxHeight)
+	newBBoxY := rl.NewRectangle(p.Pos.X, newPos.Y + PlayerBBoxYOffset, PlayerSpriteWidth, PlayerBBoxHeight)
 	for i := range len(collisionBlocks) {
 		if collisionBlocks[i].CheckCollision(newBBoxX) {
 			switch inputVec.X {
@@ -58,16 +60,16 @@ func (p *Player) Update() {
 		if collisionBlocks[i].CheckCollision(newBBoxY) {
 			switch inputVec.Y {
 				case -1:
-					newPos.Y = collisionBlocks[i].BBox.Y + collisionBlocks[i].BBox.Height - 18
+					newPos.Y = collisionBlocks[i].BBox.Y + collisionBlocks[i].BBox.Height - PlayerBBoxYOffset
 				case 1:
-					newPos.Y = collisionBlocks[i].BBox.Y - p.BBox.Height - 18
+					newPos.Y = collisionBlocks[i].BBox.Y - p.BBox.Height - PlayerBBoxYOffset
 			}
 			// newPos.Y = p.Pos.Y
 		}
 		// FIXME: diagonal collisions into corners gets you stuck on the walls (and you look very jittery)
 	}
 	p.Pos = newPos
-	p.BBox = rl.NewRectangle(p.Pos.X, p.Pos.Y + 18, 20, 14) // TEMP: width/height are constant, maybe set in init
+	p.BBox = rl.NewRectangle(p.Pos.X, p.Pos.Y + PlayerBBoxYOffset, PlayerSpriteWidth, PlayerBBoxHeight) // TEMP: width/height are constant, maybe set in init. also FIXME fix magic numbers (i think theyre pixel offsets)
 
 	// STUB for other keys
 	if rl.IsKeyPressed(rl.KeyZ) || rl.IsKeyPressed(rl.KeyEnter) {
