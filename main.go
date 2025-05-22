@@ -8,9 +8,6 @@ import (
 var (
 	collisionBlocks []TerrainSolid
 	drawCollisionHitboxes = false
-	renderWidth = float32(rl.GetScreenWidth())
-	renderHeight = float32(rl.GetScreenHeight())
-	renderDest = rl.NewRectangle(0, 0, renderWidth, renderHeight)
 )
 
 type Actor interface {
@@ -37,7 +34,6 @@ func main() {
 	rl.SetConfigFlags(rl.FlagWindowResizable)
 
 	rl.InitWindow(ResX*RenderScale, ResY*RenderScale, "ut thing")
-	calcRenderDest(ResX*RenderScale, ResY*RenderScale)
 	defer rl.CloseWindow()
 	rl.InitAudioDevice()
 	defer rl.CloseAudioDevice()
@@ -72,6 +68,7 @@ func main() {
 		textIncrement = 0
 		renderTexture = rl.LoadRenderTexture(ResX, ResY)
 		renderSource = rl.NewRectangle(0, 0, float32(renderTexture.Texture.Width), -float32(renderTexture.Texture.Height))
+		renderDest = rl.NewRectangle(0, 0, float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight()))
 	)
 
 	for !rl.WindowShouldClose() {
@@ -96,14 +93,14 @@ func main() {
 			)
 			rl.TraceLog(rl.LogDebug, "f4 pressed, monitor res %d x %d", width, height)
 			rl.ToggleFullscreen()
-			calcRenderDest(width, height)
+			renderDest = calcRenderDest(width, height)
 		} else if rl.IsWindowResized() && !rl.IsWindowFullscreen() {
 			var (
 				width = rl.GetScreenWidth()
 				height = rl.GetScreenHeight()
 			)
 			rl.TraceLog(rl.LogDebug, "screen resized, window res %d x %d", width, height)
-			calcRenderDest(rl.GetScreenWidth(), rl.GetScreenHeight())
+			renderDest = calcRenderDest(rl.GetScreenWidth(), rl.GetScreenHeight())
 		}
 
 		// Draw
@@ -211,8 +208,10 @@ func addCollisionBlocks() {
 	})
 }
 
-func calcRenderDest(width int, height int) {
+func calcRenderDest(width int, height int) rl.Rectangle {
 	var (
+		renderWidth float32
+		renderHeight float32
 		widthPadding float32
 		heightPadding float32
 		widthf = float32(width)
@@ -231,5 +230,5 @@ func calcRenderDest(width int, height int) {
 
 	rl.TraceLog(rl.LogDebug, "render res: %.0f x %.0f", renderWidth, renderHeight)
 
-	renderDest = rl.NewRectangle(widthPadding, heightPadding, renderWidth, renderHeight)
+	return rl.NewRectangle(widthPadding, heightPadding, renderWidth, renderHeight)
 }
