@@ -9,6 +9,10 @@ var (
 	collisionBlocks []TerrainSolid
 	drawCollisionHitboxes = false
 )
+const (
+	ResX = 320
+	ResY = 240
+)
 
 type Actor interface {
 	Update()
@@ -19,9 +23,7 @@ func main() {
 	const (
 		TargetFps = 30
 		TextSize = 16
-		ResX = 320
-		ResY = 240
-		RenderScale = 2
+		DefaultRenderScale = 2
 		TextStartX = 30
 		TextStartY = 170
 		TextBoxX = 16
@@ -33,7 +35,7 @@ func main() {
 	rl.SetTraceLogLevel(rl.LogDebug)
 	rl.SetConfigFlags(rl.FlagWindowResizable)
 
-	rl.InitWindow(ResX*RenderScale, ResY*RenderScale, "ut thing")
+	rl.InitWindow(ResX*DefaultRenderScale, ResY*DefaultRenderScale, "ut thing")
 	defer rl.CloseWindow()
 	rl.InitAudioDevice()
 	defer rl.CloseAudioDevice()
@@ -52,6 +54,7 @@ func main() {
 		font = rl.LoadFont("./fnt/DTM-Sans.otf")
 		mono = rl.LoadFont("./fnt/DTM-Mono.otf")
 		screenshot = rl.LoadTexture("./img/collisiontest-clean.png")
+		border = rl.LoadTexture("./img/utborder.png")
 		textSound = rl.LoadSound("./snd/snd_text1.wav")
 		textBox = rl.LoadTexture("./img/textbox.png")
 		collisionBlockImg = rl.LoadTexture("./img/solidsmall.png") // TEMP
@@ -65,6 +68,7 @@ func main() {
 	var (
 		drawTestText = false
 		drawTestImg = true
+		drawBorders = false
 		textIncrement = 0
 		renderTexture = rl.LoadRenderTexture(ResX, ResY)
 		renderSource = rl.NewRectangle(0, 0, float32(renderTexture.Texture.Width), -float32(renderTexture.Texture.Height))
@@ -86,6 +90,11 @@ func main() {
 		if rl.IsKeyPressed(rl.KeyV) {
 			drawCollisionHitboxes = !drawCollisionHitboxes
 		}
+		if rl.IsKeyPressed(rl.KeyB) {
+			// TODO make this change instantaneous (fullscreen resolution detecting is finicky, so need to workaround)
+			drawBorders = !drawBorders
+			rl.TraceLog(rl.LogDebug, "drawborders: %t", drawBorders)
+		}
 		if rl.IsKeyPressed(rl.KeyF4) {
 			var (
 				width = rl.GetMonitorWidth(rl.GetCurrentMonitor())
@@ -93,14 +102,14 @@ func main() {
 			)
 			rl.TraceLog(rl.LogDebug, "f4 pressed, monitor res %d x %d", width, height)
 			rl.ToggleFullscreen()
-			renderDest = calcRenderDest(width, height)
+			renderDest = calcRenderDest(width, height, drawBorders)
 		} else if rl.IsWindowResized() && !rl.IsWindowFullscreen() {
 			var (
 				width = rl.GetScreenWidth()
 				height = rl.GetScreenHeight()
 			)
 			rl.TraceLog(rl.LogDebug, "screen resized, window res %d x %d", width, height)
-			renderDest = calcRenderDest(rl.GetScreenWidth(), rl.GetScreenHeight())
+			renderDest = calcRenderDest(rl.GetScreenWidth(), rl.GetScreenHeight(), drawBorders)
 		}
 
 		// Draw
@@ -144,7 +153,15 @@ func main() {
 			}
 		rl.EndTextureMode()
 		rl.BeginDrawing()
-			rl.ClearBackground(rl.Black) // TODO add borders
+			if drawBorders {
+				rl.DrawTexturePro(border,
+					rl.NewRectangle(0, 0, float32(border.Width), float32(border.Height)),
+					rl.NewRectangle(0, 0, float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight())), // TEMP messes up upon setting fullscreen
+					rl.Vector2Zero(), 0, rl.White,
+				)
+			} else {
+				rl.ClearBackground(rl.Black)
+			}
 			rl.DrawTexturePro(renderTexture.Texture, renderSource, renderDest, rl.Vector2Zero(), 0, rl.White)
 		rl.EndDrawing()
 	}
@@ -208,7 +225,7 @@ func addCollisionBlocks() {
 	})
 }
 
-func calcRenderDest(width int, height int) rl.Rectangle {
+func calcRenderDest(width int, height int, nearest bool) rl.Rectangle {
 	var (
 		renderWidth float32
 		renderHeight float32
@@ -216,19 +233,31 @@ func calcRenderDest(width int, height int) rl.Rectangle {
 		heightPadding float32
 		widthf = float32(width)
 		heightf = float32(height)
+		isLandscape = float32(width) >= float32(height)*4.0/3.0
 	)
 
-	if widthf >= heightf*4.0/3.0 {
-		renderHeight = heightf
-		renderWidth = 4.0/3.0*renderHeight
+	if !nearest {
+		if isLandscape {
+			renderHeight = heightf
+			renderWidth = 4.0/3.0*renderHeight
+		} else {
+			renderWidth = widthf
+			renderHeight = 3.0/4.0*renderWidth
+		}
 	} else {
-		renderWidth = widthf
-		renderHeight = 3.0/4.0*renderWidth
+		var scale int
+		if isLandscape {
+			scale = height / ResY
+		} else {
+			scale = height / ResX
+		}
+		renderWidth = float32(ResX*scale)
+		renderHeight = float32(ResY*scale)
 	}
-	widthPadding = (widthf - renderWidth) / 2
-	heightPadding = (heightf - renderHeight) / 2
+	widthPadding = float32((width - int(renderWidth))/2)
+	heightPadding = float32((height - int(renderHeight))/2)
 
 	rl.TraceLog(rl.LogDebug, "render res: %.0f x %.0f", renderWidth, renderHeight)
 
-	return rl.NewRectangle(widthPadding, heightPadding, renderWidth, renderHeight)
+	return rl.NewRectangle(float32(widthPadding), float32(heightPadding), float32(renderWidth), float32(renderHeight))
 }
