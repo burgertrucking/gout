@@ -8,7 +8,7 @@ const (
 	StillMoveSpeed = 2 // speed when moving from a standstill (ie. acceleration from zero)
 	MoveSpeed = 3
 	PlayerSpriteWidth = 20
-	PlayerSpriteHeight = 31
+	PlayerSpriteHeight = 30
 	PlayerBBoxHeight = 14
 	PlayerBBoxYOffset = 18
 )

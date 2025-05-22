@@ -8,6 +8,9 @@ import (
 var (
 	collisionBlocks []TerrainSolid
 	drawCollisionHitboxes = false
+	renderWidth = float32(rl.GetScreenWidth())
+	renderHeight = float32(rl.GetScreenHeight())
+	renderDest = rl.NewRectangle(0, 0, renderWidth, renderHeight)
 )
 
 type Actor interface {
@@ -31,8 +34,10 @@ func main() {
 	)
 
 	rl.SetTraceLogLevel(rl.LogDebug)
+	rl.SetConfigFlags(rl.FlagWindowResizable)
 
 	rl.InitWindow(ResX*RenderScale, ResY*RenderScale, "ut thing")
+	calcRenderDest(ResX*RenderScale, ResY*RenderScale)
 	defer rl.CloseWindow()
 	rl.InitAudioDevice()
 	defer rl.CloseAudioDevice()
@@ -67,7 +72,6 @@ func main() {
 		textIncrement = 0
 		renderTexture = rl.LoadRenderTexture(ResX, ResY)
 		renderSource = rl.NewRectangle(0, 0, float32(renderTexture.Texture.Width), -float32(renderTexture.Texture.Height))
-		renderDest = rl.NewRectangle(0, 0,renderSource.Width*RenderScale,renderSource.Height*RenderScale)
 	)
 
 	for !rl.WindowShouldClose() {
@@ -84,6 +88,22 @@ func main() {
 		}
 		if rl.IsKeyPressed(rl.KeyV) {
 			drawCollisionHitboxes = !drawCollisionHitboxes
+		}
+		if rl.IsKeyPressed(rl.KeyF4) {
+			var (
+				width = rl.GetMonitorWidth(rl.GetCurrentMonitor())
+				height = rl.GetMonitorHeight(rl.GetCurrentMonitor())
+			)
+			rl.TraceLog(rl.LogDebug, "f4 pressed, monitor res %d x %d", width, height)
+			rl.ToggleFullscreen()
+			calcRenderDest(width, height)
+		} else if rl.IsWindowResized() && !rl.IsWindowFullscreen() {
+			var (
+				width = rl.GetScreenWidth()
+				height = rl.GetScreenHeight()
+			)
+			rl.TraceLog(rl.LogDebug, "screen resized, window res %d x %d", width, height)
+			calcRenderDest(rl.GetScreenWidth(), rl.GetScreenHeight())
 		}
 
 		// Draw
@@ -127,6 +147,7 @@ func main() {
 			}
 		rl.EndTextureMode()
 		rl.BeginDrawing()
+			rl.ClearBackground(rl.Black) // TODO add borders
 			rl.DrawTexturePro(renderTexture.Texture, renderSource, renderDest, rl.Vector2Zero(), 0, rl.White)
 		rl.EndDrawing()
 	}
@@ -188,4 +209,27 @@ func addCollisionBlocks() {
 	collisionBlocks = append(collisionBlocks, TerrainSolid{
 		BBox: rl.NewRectangle(60, 200, 10*TileSize, TileSize),
 	})
+}
+
+func calcRenderDest(width int, height int) {
+	var (
+		widthPadding float32
+		heightPadding float32
+		widthf = float32(width)
+		heightf = float32(height)
+	)
+
+	if widthf >= heightf*4.0/3.0 {
+		renderHeight = heightf
+		renderWidth = 4.0/3.0*renderHeight
+	} else {
+		renderWidth = widthf
+		renderHeight = 3.0/4.0*renderWidth
+	}
+	widthPadding = (widthf - renderWidth) / 2
+	heightPadding = (heightf - renderHeight) / 2
+
+	rl.TraceLog(rl.LogDebug, "render res: %.0f x %.0f", renderWidth, renderHeight)
+
+	renderDest = rl.NewRectangle(widthPadding, heightPadding, renderWidth, renderHeight)
 }
