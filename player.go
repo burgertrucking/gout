@@ -7,11 +7,21 @@ import (
 const (
 	StillMoveSpeed = 2 // speed when moving from a standstill (ie. acceleration from zero)
 	MoveSpeed = 3
-	RunMultiplier = 2
+	RunSpeed = 5
 	PlayerSpriteWidth = 20
-	PlayerSpriteHeight = 30
+	PlayerSpriteHeight = 31 // FIXME this is just for rendering, "actual" player height is 30
 	PlayerBBoxHeight = 14
 	PlayerBBoxYOffset = 18
+	PlayerWalkFPS = 5
+	PlayerRunFPS = 7 // TEMP need to add run animations
+)
+
+type Direction int
+const (
+	Down Direction = iota
+	Up
+	Left
+	Right
 )
 
 type PlayerInput struct {
@@ -26,6 +36,9 @@ type Player struct {
 	BBox rl.Rectangle
 	Pos rl.Vector2
 	Vel rl.Vector2 // NOTE: may not be needed?
+	Facing Direction
+	AnimFrame int
+	FrameCount int
 	IsInteracting bool
 }
 
@@ -47,7 +60,10 @@ func (p *Player) Draw() {
 	// TODO handle animations
 	rl.DrawTexturePro(
 		p.Texture,
-		rl.NewRectangle(0, 0, PlayerSpriteWidth, PlayerSpriteHeight),
+		rl.NewRectangle(
+			float32(p.AnimFrame)*PlayerSpriteWidth, float32(p.Facing)*PlayerSpriteHeight,
+			PlayerSpriteWidth, PlayerSpriteHeight,
+		),
 		rl.NewRectangle(p.Pos.X, p.Pos.Y, PlayerSpriteWidth, PlayerSpriteHeight),
 		rl.Vector2Zero(),
 		0,
@@ -90,16 +106,49 @@ func (p *Player) getInput() PlayerInput {
 
 func (p *Player) move(input PlayerInput) rl.Vector2 {
 	// TODO: add running
-	var speed float32
-	switch p.Vel {
-		case rl.Vector2Zero():
-			speed = StillMoveSpeed
-		default:
-			speed = MoveSpeed
-	}
+	var (
+		speed float32
+		isRunning bool
+		fps int
+	)
+	if p.Vel == rl.Vector2Zero() {
+		speed = StillMoveSpeed
 	// NOTE: this check is sort of repeated from getInput, but the check is for key being held rather than pressed here
-	if input.CancelHeld {
-		speed *= RunMultiplier
+	} else if input.CancelHeld {
+		speed = RunSpeed
+		isRunning = true
+	} else {
+		speed = MoveSpeed
+	}
+	// TEMP this is not how the original handles facing directions
+	if input.Dir.Y > 0 {
+		p.Facing = Down
+	} else if input.Dir.Y < 0 {
+		p.Facing = Up
+	} else if input.Dir.X < 0 {
+		p.Facing = Left
+	} else if input.Dir.X > 0 {
+		p.Facing = Right
+	}
+
+	// NOTE may want to make animations its own function, or even its own module
+	if isRunning {
+		fps = PlayerRunFPS
+	} else {
+		fps = PlayerWalkFPS
+	}
+	if p.Vel != rl.Vector2Zero() {
+		p.FrameCount++
+		if p.FrameCount >= 30/fps {
+			p.FrameCount = 0
+			p.AnimFrame++
+			if p.AnimFrame >= 4 {
+				p.AnimFrame = 0
+			}
+		}
+	} else {
+		p.AnimFrame = 0
+		p.FrameCount = 0
 	}
 
 	p.Vel = rl.Vector2Scale(input.Dir, speed)
