@@ -109,7 +109,7 @@ func main() {
 				height = rl.GetScreenHeight()
 			)
 			rl.TraceLog(rl.LogDebug, "screen resized, window res %d x %d", width, height)
-			renderDest = calcRenderDest(rl.GetScreenWidth(), rl.GetScreenHeight(), drawBorders)
+			renderDest = calcRenderDest(width, height, drawBorders)
 		}
 
 		// Draw
