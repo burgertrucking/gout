@@ -11,7 +11,7 @@ const (
 	PlayerSpriteWidth = 20
 	PlayerSpriteHeight = 31 // FIXME this is just for rendering, "actual" player height is 30
 	PlayerBBoxHeight = 14
-	PlayerBBoxYOffset = 18
+	PlayerBBoxYOffset = 18 - 1 // TEMP the -1 is because the sprite height is different than the original game
 	PlayerWalkFPS = 5
 	PlayerRunFPS = 7 // TEMP need to add run animations
 )
@@ -46,7 +46,7 @@ func (p *Player) Update() {
 	input := p.getInput()
 	if !p.IsInteracting {
 		p.Pos = p.move(input)
-		p.BBox = rl.NewRectangle(p.Pos.X, p.Pos.Y + PlayerBBoxYOffset, PlayerSpriteWidth, PlayerBBoxHeight) // TEMP: width/height are constant, maybe set in init
+		p.BBox = rl.NewRectangle(p.Pos.X, p.Pos.Y + PlayerBBoxYOffset, PlayerSpriteWidth, PlayerBBoxHeight)
 	}
 	p.interact(input)
 
@@ -91,6 +91,7 @@ func (p *Player) getInput() PlayerInput {
 		input.Dir.X += 1
 	}
 
+	// FIXME holding c and x at the same time lets you stutterstep, likely need to use iskeypressed instead of down in some cases
 	if rl.IsKeyDown(rl.KeyZ) || rl.IsKeyDown(rl.KeyEnter) {
 		input.InteractHeld = true
 	}
@@ -113,7 +114,6 @@ func (p *Player) move(input PlayerInput) rl.Vector2 {
 	)
 	if p.Vel == rl.Vector2Zero() {
 		speed = StillMoveSpeed
-	// NOTE: this check is sort of repeated from getInput, but the check is for key being held rather than pressed here
 	} else if input.CancelHeld {
 		speed = RunSpeed
 		isRunning = true
@@ -137,19 +137,6 @@ func (p *Player) move(input PlayerInput) rl.Vector2 {
 	} else {
 		fps = PlayerWalkFPS
 	}
-	if p.Vel != rl.Vector2Zero() {
-		p.FrameCount++
-		if p.FrameCount >= 30/fps {
-			p.FrameCount = 0
-			p.AnimFrame++
-			if p.AnimFrame >= 4 {
-				p.AnimFrame = 0
-			}
-		}
-	} else {
-		p.AnimFrame = 0
-		p.FrameCount = 0
-	}
 
 	p.Vel = rl.Vector2Scale(input.Dir, speed)
 	newPos := rl.Vector2Add(p.Pos, p.Vel)
@@ -164,6 +151,7 @@ func (p *Player) move(input PlayerInput) rl.Vector2 {
 				case 1:
 					newPos.X = collisionBlocks[i].BBox.X - p.BBox.Width
 			}
+			// NOTE: original game seems to actually use the below
 			// newPos.X = p.Pos.X
 		}
 		if collisionBlocks[i].CheckCollision(newBBoxY) {
@@ -173,22 +161,39 @@ func (p *Player) move(input PlayerInput) rl.Vector2 {
 				case 1:
 					newPos.Y = collisionBlocks[i].BBox.Y - p.BBox.Height - PlayerBBoxYOffset
 			}
+			// NOTE: original game seems to actually use the below
 			// newPos.Y = p.Pos.Y
 		}
 		// FIXME: diagonal collisions into corners gets you stuck on the walls (and you look very jittery)
 		// sometimes moving after a weird diagonal collision miss moves you within the walls too
 	}
+
+	if newPos != p.Pos {
+		p.FrameCount++
+		if p.FrameCount >= 30/fps {
+			p.FrameCount = 0
+			p.AnimFrame++
+			if p.AnimFrame >= 4 {
+				p.AnimFrame = 0
+			}
+		}
+	} else {
+		p.AnimFrame = 0
+		p.FrameCount = 0
+	}
+
 	return newPos
 }
 
 func (p *Player) interact(input PlayerInput) {
-	if input.InteractHeld {
+	if !p.IsInteracting && input.MenuHeld {
 		// STUB check if area in front is an interactable, if so then set player state to interacting
 		p.IsInteracting = true
-	}
-
+		p.AnimFrame = 0
+		rl.TraceLog(rl.LogDebug, "player set to interact mode (press X to exit)")
 	// STUB so you can exit interact state, this would normally open up the menu
-	if input.MenuHeld {
+	} else if p.IsInteracting && input.CancelHeld {
 		p.IsInteracting = false
+		rl.TraceLog(rl.LogDebug, "player unset interact mode (press C to re-enter)")
 	}
 }
