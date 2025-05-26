@@ -1,0 +1,44 @@
+target sign 160,140
+
+estimate sign is 20x15 (4 cut off from top, 1 cut off from bottom)
+
+sign collision rect {160, 140+4, 20, 16-1}
+
+so points are:	--------------------
+				|160,144    180,144|
+				|160,159    180,159|
+				--------------------
+
+
+from top: 160,102
+
+from bottom: 160,154
+
+from left: 124,120
+
+from right: 194,120
+
+
+player is a little less than 2 tiles high, correcting left/right to use constant y value of +20
+
+from left: 124,140
+
+from right: 194,140
+
+
+too much, maybe somewhere in the middle? +10
+
+from left: 124,130
+
+from right: 194,130
+
+
+player height is 30, so y values might be stretched out by about that much
+
+from top: 160,132
+
+from bottom: 160,124
+
+from left: 124,120
+
+from right: 194,120

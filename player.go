@@ -73,6 +73,33 @@ func (p *Player) Draw() {
 	// TEMP: draw bbox, dependent on global declared in main.go
 	if drawCollisionHitboxes {
 		rl.DrawRectangleLinesEx(p.BBox, 1, rl.Green)
+		// STUB: box for checking interactables, doesnt do anything yet
+		var (
+			posX float32
+			posY float32
+		)
+		// TEMP: there's probably a cleaner way to calculate this than hardcoding cases like this
+		switch p.Facing {
+			case Up:
+				posX = p.Pos.X
+				posY = p.Pos.Y + PlayerBBoxYOffset - PlayerBBoxHeight
+			case Down:
+				posX = p.Pos.X
+				posY = p.Pos.Y + PlayerSpriteHeight
+			case Left:
+				posX = p.Pos.X - PlayerSpriteWidth
+				posY = p.Pos.Y + PlayerBBoxYOffset
+			case Right:
+				posX = p.Pos.X + PlayerSpriteWidth
+				posY = p.Pos.Y + PlayerBBoxYOffset
+		}
+		interactRect := rl.NewRectangle(
+			posX,
+			posY,
+			PlayerSpriteWidth,
+			PlayerBBoxHeight,
+		)
+		rl.DrawRectangleLinesEx(interactRect, 1, rl.SkyBlue)
 	}
 }
 

@@ -118,6 +118,7 @@ func main() {
 			if drawTestImg {
 				rl.DrawTexture(screenshot, 0, 0, rl.White)
 			}
+			player.Draw()
 			if drawCollisionHitboxes {
 				for i := range len(collisionBlocks) {
 					rl.DrawTexturePro(
@@ -130,7 +131,6 @@ func main() {
 					)
 				}
 			}
-			player.Draw()
 			if drawTestText {
 				rl.DrawTexturePro(textBox,
 					rl.NewRectangle(0, 0, float32(textBox.Width), float32(textBox.Height)),

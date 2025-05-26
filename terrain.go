@@ -24,31 +24,34 @@ type TerrainSlope struct {
 }
 
 func (t TerrainSlope) CheckCollision(collider rl.Rectangle) bool {
-	var point, p1, p2, p3 rl.Vector2
-	switch t.Type {
-		case UpLeft:
-			point = rl.NewVector2(collider.X, collider.Y)
-			p1 = t.Pos
-			p2 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, 0))
-			p3 = rl.Vector2Add(t.Pos, rl.NewVector2(0, TileSize))
-		// STUB fill in later
-		case UpRight:
-			point = rl.NewVector2(collider.X + collider.Width, collider.Y)
-			p1 = t.Pos
-			p2 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, 0))
-			p3 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, TileSize))
-		case DownLeft:
-			point = rl.NewVector2(collider.X, collider.Y + collider.Height)
-			p1 = t.Pos
-			p2 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, TileSize))
-			p3 = rl.Vector2Add(t.Pos, rl.NewVector2(0, TileSize))
-		case DownRight:
-			point = rl.NewVector2(collider.X + collider.Width, collider.Y + collider.Height)
-			p1 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, 0))
-			p2 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, TileSize))
-			p3 = rl.Vector2Add(t.Pos, rl.NewVector2(0, TileSize))
-	}
-	return rl.CheckCollisionPointTriangle(point, p1, p2, p3)
+	// var point, p1, p2, p3 rl.Vector2
+	// switch t.Type {
+	// 	case UpLeft:
+	// 		point = rl.NewVector2(collider.X, collider.Y)
+	// 		p1 = t.Pos
+	// 		p2 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, 0))
+	// 		p3 = rl.Vector2Add(t.Pos, rl.NewVector2(0, TileSize))
+	// 	// STUB fill in later
+	// 	case UpRight:
+	// 		point = rl.NewVector2(collider.X + collider.Width, collider.Y)
+	// 		p1 = t.Pos
+	// 		p2 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, 0))
+	// 		p3 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, TileSize))
+	// 	case DownLeft:
+	// 		point = rl.NewVector2(collider.X, collider.Y + collider.Height)
+	// 		p1 = t.Pos
+	// 		p2 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, TileSize))
+	// 		p3 = rl.Vector2Add(t.Pos, rl.NewVector2(0, TileSize))
+	// 	case DownRight:
+	// 		point = rl.NewVector2(collider.X + collider.Width, collider.Y + collider.Height)
+	// 		p1 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, 0))
+	// 		p2 = rl.Vector2Add(t.Pos, rl.NewVector2(TileSize, TileSize))
+	// 		p3 = rl.Vector2Add(t.Pos, rl.NewVector2(0, TileSize))
+	// }
+	// return rl.CheckCollisionPointTriangle(point, p1, p2, p3)
+
+	// Idea: Check corresponding edges of collider box (eg UpLeft -> top side, left side of rect) and return collided bool + pt of collision
+	return false // STUB
 }
 
 const (
