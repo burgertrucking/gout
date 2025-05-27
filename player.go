@@ -16,20 +16,45 @@ const (
 	PlayerRunFPS = 7 // TEMP need to add run animations
 )
 
-type Direction int
+// TEMP default keybindings
 const (
-	Down Direction = iota
-	Right
-	Up
-	Left
+	KeyAcceptA = rl.KeyZ
+	KeyAcceptB = rl.KeyEnter
+	KeyAcceptC = rl.KeyKpEnter
+	KeyCancelA = rl.KeyX
+	KeyCancelB = rl.KeyLeftShift
+	KeyCancelC = rl.KeyRightShift
+	KeyMenuA = rl.KeyC
+	KeyMenuB = rl.KeyLeftControl
+	KeyMenuC = rl.KeyRightControl
+	// movement didn't have multiple bindings in original but adding wasd for convenience
+	KeyUpA = rl.KeyUp
+	KeyUpB = rl.KeyW
+	KeyDownA = rl.KeyDown
+	KeyDownB = rl.KeyS
+	KeyLeftA = rl.KeyLeft
+	KeyLeftB = rl.KeyA
+	KeyRightA = rl.KeyRight
+	KeyRightB = rl.KeyD
+)
+type InputButton int
+const (
+	KeyAccept InputButton = iota
+	KeyCancel
+	KeyMenu
+	KeyUp
+	KeyDown
+	KeyLeft
+	KeyRight
 )
 
-type PlayerInput struct {
-	Dir rl.Vector2
-	InteractHeld bool
-	CancelHeld bool
-	MenuHeld bool
-}
+type Direction int
+const (
+	FaceDown Direction = iota
+	FaceRight
+	FaceUp
+	FaceLeft
+)
 
 type Player struct {
 	Texture rl.Texture2D
@@ -44,13 +69,14 @@ type Player struct {
 }
 
 func (p *Player) Update() {
-	input := p.readInputs()
+	input := p.getInputVec()
 	if !p.IsCutscene {
 		p.Pos = p.move(input)
 		p.BBox = rl.NewRectangle(p.Pos.X, p.Pos.Y + PlayerBBoxYOffset, PlayerSpriteWidth, PlayerBBoxHeight)
 	}
 	p.CheckBBox = p.calcCheckBBox()
-	p.interact(input)
+	p.interact()
+	p.handleMenu()
 
 	// TEMP debug
 	if rl.IsKeyPressed(rl.KeyP) {
@@ -79,36 +105,23 @@ func (p *Player) Draw() {
 	}
 }
 
-func (p *Player) readInputs() PlayerInput {
-	var input PlayerInput
-
+func (p *Player) getInputVec() rl.Vector2 {
+	var v rl.Vector2
 	// not sure if movement works exactly like UT, don't have n-key rollover keyboard to test atm
-	if rl.IsKeyDown(rl.KeyUp) {
-		input.Dir.Y -= 1
-	} else if rl.IsKeyDown(rl.KeyDown) {
-		input.Dir.Y += 1
+	if p.checkInput(KeyUp, true) {
+		v.Y -= 1
+	} else if p.checkInput(KeyDown, true) {
+		v.Y += 1
 	}
-	if rl.IsKeyDown(rl.KeyLeft) {
-		input.Dir.X -= 1
-	} else if rl.IsKeyDown(rl.KeyRight) {
-		input.Dir.X += 1
+	if p.checkInput(KeyLeft, true) {
+		v.X -= 1
+	} else if p.checkInput(KeyRight, true) {
+		v.X += 1
 	}
-
-	// FIXME holding c and x at the same time lets you stutterstep, likely need to use iskeypressed instead of down in some cases
-	if rl.IsKeyDown(rl.KeyZ) || rl.IsKeyDown(rl.KeyEnter) {
-		input.InteractHeld = true
-	}
-	if rl.IsKeyDown(rl.KeyX) || rl.IsKeyDown(rl.KeyRightShift) || rl.IsKeyDown(rl.KeyLeftShift) {
-		input.CancelHeld = true
-	}
-	if rl.IsKeyDown(rl.KeyC) || rl.IsKeyDown(rl.KeyRightControl) || rl.IsKeyDown(rl.KeyLeftControl) {
-		input.MenuHeld = true
-	}
-
-	return input
+	return v
 }
 
-func (p *Player) move(input PlayerInput) rl.Vector2 {
+func (p *Player) move(dir rl.Vector2) rl.Vector2 {
 	// TODO: add running
 	var (
 		speed float32
@@ -117,21 +130,21 @@ func (p *Player) move(input PlayerInput) rl.Vector2 {
 	)
 	if p.Vel == rl.Vector2Zero() {
 		speed = TurnMoveSpeed
-	} else if input.CancelHeld {
+	} else if p.checkInput(KeyCancel, true) {
 		speed = RunSpeed
 		isRunning = true
 	} else {
 		speed = MoveSpeed
 	}
 	// TEMP this is not how the original handles facing directions
-	if input.Dir.Y > 0 {
-		p.Facing = Down
-	} else if input.Dir.Y < 0 {
-		p.Facing = Up
-	} else if input.Dir.X < 0 {
-		p.Facing = Left
-	} else if input.Dir.X > 0 {
-		p.Facing = Right
+	if dir.Y > 0 {
+		p.Facing = FaceDown
+	} else if dir.Y < 0 {
+		p.Facing = FaceUp
+	} else if dir.X < 0 {
+		p.Facing = FaceLeft
+	} else if dir.X > 0 {
+		p.Facing = FaceRight
 	}
 
 	// NOTE may want to make animations its own function, or even its own module
@@ -141,34 +154,40 @@ func (p *Player) move(input PlayerInput) rl.Vector2 {
 		fps = PlayerWalkFPS
 	}
 
-	p.Vel = rl.Vector2Scale(input.Dir, speed)
+	p.Vel = rl.Vector2Scale(dir, speed)
 	newPos := rl.Vector2Add(p.Pos, p.Vel)
 	// FIXME: idk about bbox duplication here, make collision code better instead
 	newBBoxX := rl.NewRectangle(newPos.X, p.Pos.Y + PlayerBBoxYOffset, PlayerSpriteWidth, PlayerBBoxHeight)
 	newBBoxY := rl.NewRectangle(p.Pos.X, newPos.Y + PlayerBBoxYOffset, PlayerSpriteWidth, PlayerBBoxHeight)
 	for i := range len(collisionBlocks) {
 		if collisionBlocks[i].CheckCollision(newBBoxX) {
-			switch input.Dir.X {
+			switch dir.X {
 				case -1:
 					newPos.X = collisionBlocks[i].BBox.X + collisionBlocks[i].BBox.Width
 				case 1:
 					newPos.X = collisionBlocks[i].BBox.X - p.BBox.Width
 			}
-			// NOTE: original game seems to actually use the below
-			// newPos.X = p.Pos.X
 		}
 		if collisionBlocks[i].CheckCollision(newBBoxY) {
-			switch input.Dir.Y {
+			switch dir.Y {
 				case -1:
 					newPos.Y = collisionBlocks[i].BBox.Y + collisionBlocks[i].BBox.Height - PlayerBBoxYOffset
 				case 1:
 					newPos.Y = collisionBlocks[i].BBox.Y - p.BBox.Height - PlayerBBoxYOffset
 			}
-			// NOTE: original game seems to actually use the below
-			// newPos.Y = p.Pos.Y
 		}
 		// FIXME: diagonal collisions into corners gets you stuck on the walls (and you look very jittery)
 		// sometimes moving after a weird diagonal collision miss moves you within the walls too
+	}
+
+	// HACK: lots of repeated code, unnecessary re-checking, could be a good idea to just overlay a collisionblock on top of an actor
+	for i := range len(interactables) {
+		if interactables[i].CheckCollision(newBBoxX) {
+			newPos.X = p.Pos.X
+		}
+		if interactables[i].CheckCollision(newBBoxY) {
+			newPos.Y = p.Pos.Y
+		}
 	}
 
 	if newPos != p.Pos {
@@ -199,25 +218,25 @@ func (p *Player) calcCheckBBox() rl.Rectangle {
 	)
 	// TEMP: there's probably a cleaner way to calculate this than hardcoding cases like this
 	switch p.Facing {
-		case Down:
+		case FaceDown:
 			// if (collision_rectangle(x + 4, y + 20, (x + sprite_width) - 4, y + sprite_height + 15, obj_interactable, 0, 1))
 			x = p.Pos.X + 4
 			y = p.Pos.Y + 20
 			width = PlayerSpriteWidth - 8
 			height = PlayerSpriteHeight - 5
-		case Right:
+		case FaceRight:
 			// if (collision_rectangle(x + (sprite_width / 2), y + 19, x + sprite_width + 15, y + sprite_height, obj_interactable, 0, 1))
 			x = p.Pos.X + PlayerSpriteWidth/2
 			y = p.Pos.Y + 19
 			width = PlayerSpriteWidth/2 + 15
 			height = PlayerSpriteHeight - 19
-		case Up:
+		case FaceUp:
 			// if (collision_rectangle(x + 4, (y + sprite_height) - 5, (x + sprite_width) - 4, y + 5, obj_interactable, 0, 1))
 			x = p.Pos.X + 4
 			y = p.Pos.Y + 5
 			width = PlayerSpriteWidth - 8
 			height = PlayerSpriteHeight - 5
-		case Left:
+		case FaceLeft:
 			// if (collision_rectangle(x + (sprite_width / 2), y + 19, x - 15, y + sprite_height, obj_interactable, 0, 1))
 			x = p.Pos.X - 15
 			y = p.Pos.Y + 19
@@ -227,8 +246,8 @@ func (p *Player) calcCheckBBox() rl.Rectangle {
 	return rl.NewRectangle(x, y, width, height)
 }
 
-func (p *Player) interact(input PlayerInput) {
-	if !p.IsCutscene && input.InteractHeld {
+func (p *Player) interact() {
+	if !p.IsCutscene && p.checkInput(KeyAccept, false) {
 		for i := range len(interactables) {
 			if interactables[i].CheckCollision(p.CheckBBox) {
 				// STUB
@@ -239,15 +258,70 @@ func (p *Player) interact(input PlayerInput) {
 				p.IsCutscene = true
 				p.AnimFrame = 0
 				drawTestText = true
-				rl.TraceLog(rl.LogDebug, "player set to interact mode (press X to exit)")
+				rl.TraceLog(rl.LogDebug, "player set to cutscene mode by interacting with object")
 				break
 			}
 		}
-	// STUB so you can exit interact state, this would normally open up the menu
-	} else if p.IsCutscene && input.CancelHeld {
-		p.IsCutscene = false
-		drawTestText = false
-		textIncrement = 0
-		rl.TraceLog(rl.LogDebug, "player unset interact mode")
 	}
+}
+
+func (p *Player) handleMenu() {
+	// STUB: pressing C should tell you to open the menu, once that's created
+	if !p.IsCutscene && p.checkInput(KeyMenu, false) {
+		p.IsCutscene = true
+		rl.TraceLog(rl.LogDebug, "player set to cutscene mode by opening menu")
+
+	// TEMP normally the menu object would handle telling the player to disable cutscene mode whenever it gets closed
+	} else if p.IsCutscene && (p.checkInput(KeyCancel, false) || p.checkInput(KeyMenu, false)) {
+		p.IsCutscene = false
+		drawTestText = false // TEMP modifying textwrite global from main.go
+		textIncrement = 0 // TEMP modifying textwrite global from main.go
+		rl.TraceLog(rl.LogDebug, "TEMP player unset cutscene mode from handleMenu()")
+	}
+}
+
+// NOTE: probably best to be a public helper function later on since other objects (eg. menus) will check for input too
+func (p *Player) checkInput(key InputButton, held bool) bool {
+	var (
+		check func(int32) bool
+		keyA int32
+		keyB int32
+		keyC int32
+	)
+	if held {
+		check = rl.IsKeyDown
+	} else {
+		check = rl.IsKeyPressed
+	}
+	switch key {
+		case KeyAccept:
+			keyA = KeyAcceptA
+			keyB = KeyAcceptB
+			keyC = KeyAcceptC
+		case KeyCancel:
+			keyA = KeyCancelA
+			keyB = KeyCancelB
+			keyC = KeyCancelC
+		case KeyMenu:
+			keyA = KeyMenuA
+			keyB = KeyMenuB
+			keyC = KeyMenuC
+		case KeyUp:
+			keyA = KeyUpA
+			keyB = KeyUpB
+			keyC = rl.KeyNull
+		case KeyDown:
+			keyA = KeyDownA
+			keyB = KeyDownB
+			keyC = rl.KeyNull
+		case KeyLeft:
+			keyA = KeyLeftA
+			keyB = KeyLeftB
+			keyC = rl.KeyNull
+		case KeyRight:
+			keyA = KeyRightA
+			keyB = KeyRightB
+			keyC = rl.KeyNull
+	}
+	return check(keyA) || check(keyB) || check(keyC)
 }

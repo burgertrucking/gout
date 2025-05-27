@@ -136,7 +136,7 @@ func main() {
 						interactables[i].BBox,
 						rl.Vector2Zero(),
 						0,
-						rl.White,
+						rl.ColorAlpha(rl.White, 0.8),
 					)
 				}
 			}
@@ -238,8 +238,9 @@ func addCollisionBlocks() {
 // HACK same here
 func addInteractables(id MsgId) {
 	interactables = append(interactables, Interactable{
-		BBox: rl.NewRectangle(140, 120, 40, 40),
+		BBox: rl.NewRectangle(145, 125, 30, 30),
 		Msg: id,
+		IsSolid: true,
 	})
 }
 

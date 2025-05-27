@@ -90,8 +90,10 @@ type MsgId int
 type Interactable struct {
 	BBox rl.Rectangle
 	Msg MsgId // id of correponding interact message in room
+	IsSolid bool // some interactables can be walked through
 }
 
 func (i Interactable) CheckCollision(collider rl.Rectangle) bool {
-	return rl.CheckCollisionRecs(collider, i.BBox) // gg ez
+	// NOTE: may want to sort interactables via solid/non and have player do bounds checking rather than check the bool each time
+	return rl.CheckCollisionRecs(collider, i.BBox) && i.IsSolid
 }
