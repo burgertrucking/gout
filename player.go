@@ -34,6 +34,7 @@ type PlayerInput struct {
 type Player struct {
 	Texture rl.Texture2D
 	BBox rl.Rectangle
+	CheckBBox rl.Rectangle
 	Pos rl.Vector2
 	Vel rl.Vector2 // NOTE: may not be needed?
 	Facing Direction
@@ -43,11 +44,12 @@ type Player struct {
 }
 
 func (p *Player) Update() {
-	input := p.getInput()
+	input := p.readInputs()
 	if !p.IsCutscene {
 		p.Pos = p.move(input)
 		p.BBox = rl.NewRectangle(p.Pos.X, p.Pos.Y + PlayerBBoxYOffset, PlayerSpriteWidth, PlayerBBoxHeight)
 	}
+	p.CheckBBox = p.calcCheckBBox()
 	p.interact(input)
 
 	// TEMP debug
@@ -73,47 +75,11 @@ func (p *Player) Draw() {
 	// TEMP: draw bbox, dependent on global declared in main.go
 	if drawCollisionHitboxes {
 		rl.DrawRectangleLinesEx(p.BBox, 1, rl.Green)
-		// STUB: box for checking interactables, doesnt do anything yet
-		var (
-			x float32
-			y float32
-			width float32
-			height float32
-		)
-		// TEMP: there's probably a cleaner way to calculate this than hardcoding cases like this
-		switch p.Facing {
-			case Down:
-				// if (collision_rectangle(x + 4, y + 20, (x + sprite_width) - 4, y + sprite_height + 15, obj_interactable, 0, 1))
-				x = p.Pos.X + 4
-				y = p.Pos.Y + 20
-				width = PlayerSpriteWidth - 8
-				height = PlayerSpriteHeight - 5
-			case Right:
-				// if (collision_rectangle(x + (sprite_width / 2), y + 19, x + sprite_width + 15, y + sprite_height, obj_interactable, 0, 1))
-				x = p.Pos.X + PlayerSpriteWidth/2
-				y = p.Pos.Y + 19
-				width = PlayerSpriteWidth/2 + 15
-				height = PlayerSpriteHeight - 19
-			case Up:
-				// if (collision_rectangle(x + 4, (y + sprite_height) - 5, (x + sprite_width) - 4, y + 5, obj_interactable, 0, 1))
-				x = p.Pos.X + 4
-				y = p.Pos.Y + 5
-				width = PlayerSpriteWidth - 8
-				height = PlayerSpriteHeight - 5
-			case Left:
-				// if (collision_rectangle(x + (sprite_width / 2), y + 19, x - 15, y + sprite_height, obj_interactable, 0, 1))
-				x = p.Pos.X - 15
-				y = p.Pos.Y + 19
-				width = PlayerSpriteWidth/2 + 15
-				height = PlayerSpriteHeight - 19
-
-		}
-		interactRect := rl.NewRectangle(x, y, width, height)
-		rl.DrawRectangleLinesEx(interactRect, 1, rl.SkyBlue)
+		rl.DrawRectangleLinesEx(p.CheckBBox, 1, rl.SkyBlue)
 	}
 }
 
-func (p *Player) getInput() PlayerInput {
+func (p *Player) readInputs() PlayerInput {
 	var input PlayerInput
 
 	// not sure if movement works exactly like UT, don't have n-key rollover keyboard to test atm
@@ -220,6 +186,45 @@ func (p *Player) move(input PlayerInput) rl.Vector2 {
 	}
 
 	return newPos
+}
+
+func (p *Player) calcCheckBBox() rl.Rectangle {
+
+	// STUB: box for checking interactables, doesnt do anything yet
+	var (
+		x float32
+		y float32
+		width float32
+		height float32
+	)
+	// TEMP: there's probably a cleaner way to calculate this than hardcoding cases like this
+	switch p.Facing {
+		case Down:
+			// if (collision_rectangle(x + 4, y + 20, (x + sprite_width) - 4, y + sprite_height + 15, obj_interactable, 0, 1))
+			x = p.Pos.X + 4
+			y = p.Pos.Y + 20
+			width = PlayerSpriteWidth - 8
+			height = PlayerSpriteHeight - 5
+		case Right:
+			// if (collision_rectangle(x + (sprite_width / 2), y + 19, x + sprite_width + 15, y + sprite_height, obj_interactable, 0, 1))
+			x = p.Pos.X + PlayerSpriteWidth/2
+			y = p.Pos.Y + 19
+			width = PlayerSpriteWidth/2 + 15
+			height = PlayerSpriteHeight - 19
+		case Up:
+			// if (collision_rectangle(x + 4, (y + sprite_height) - 5, (x + sprite_width) - 4, y + 5, obj_interactable, 0, 1))
+			x = p.Pos.X + 4
+			y = p.Pos.Y + 5
+			width = PlayerSpriteWidth - 8
+			height = PlayerSpriteHeight - 5
+		case Left:
+			// if (collision_rectangle(x + (sprite_width / 2), y + 19, x - 15, y + sprite_height, obj_interactable, 0, 1))
+			x = p.Pos.X - 15
+			y = p.Pos.Y + 19
+			width = PlayerSpriteWidth/2 + 15
+			height = PlayerSpriteHeight - 19
+	}
+	return rl.NewRectangle(x, y, width, height)
 }
 
 func (p *Player) interact(input PlayerInput) {
