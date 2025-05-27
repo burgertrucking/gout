@@ -5,7 +5,7 @@ import (
 )
 
 const (
-	StillMoveSpeed = 2 // speed when moving from a standstill (ie. acceleration from zero)
+	TurnMoveSpeed = 2 // speed when turning around
 	MoveSpeed = 3
 	RunSpeed = 5
 	PlayerSpriteWidth = 20
@@ -19,9 +19,9 @@ const (
 type Direction int
 const (
 	Down Direction = iota
+	Right
 	Up
 	Left
-	Right
 )
 
 type PlayerInput struct {
@@ -39,12 +39,12 @@ type Player struct {
 	Facing Direction
 	AnimFrame int
 	FrameCount int
-	IsInteracting bool
+	IsCutscene bool // idle state, menus/textboxes/etc. are counted as "cutscenes" in original
 }
 
 func (p *Player) Update() {
 	input := p.getInput()
-	if !p.IsInteracting {
+	if !p.IsCutscene {
 		p.Pos = p.move(input)
 		p.BBox = rl.NewRectangle(p.Pos.X, p.Pos.Y + PlayerBBoxYOffset, PlayerSpriteWidth, PlayerBBoxHeight)
 	}
@@ -75,30 +75,40 @@ func (p *Player) Draw() {
 		rl.DrawRectangleLinesEx(p.BBox, 1, rl.Green)
 		// STUB: box for checking interactables, doesnt do anything yet
 		var (
-			posX float32
-			posY float32
+			x float32
+			y float32
+			width float32
+			height float32
 		)
 		// TEMP: there's probably a cleaner way to calculate this than hardcoding cases like this
 		switch p.Facing {
-			case Up:
-				posX = p.Pos.X
-				posY = p.Pos.Y + PlayerBBoxYOffset - PlayerBBoxHeight
 			case Down:
-				posX = p.Pos.X
-				posY = p.Pos.Y + PlayerSpriteHeight
-			case Left:
-				posX = p.Pos.X - PlayerSpriteWidth
-				posY = p.Pos.Y + PlayerBBoxYOffset
+				// if (collision_rectangle(x + 4, y + 20, (x + sprite_width) - 4, y + sprite_height + 15, obj_interactable, 0, 1))
+				x = p.Pos.X + 4
+				y = p.Pos.Y + 20
+				width = PlayerSpriteWidth - 8
+				height = PlayerSpriteHeight - 5
 			case Right:
-				posX = p.Pos.X + PlayerSpriteWidth
-				posY = p.Pos.Y + PlayerBBoxYOffset
+				// if (collision_rectangle(x + (sprite_width / 2), y + 19, x + sprite_width + 15, y + sprite_height, obj_interactable, 0, 1))
+				x = p.Pos.X + PlayerSpriteWidth/2
+				y = p.Pos.Y + 19
+				width = PlayerSpriteWidth/2 + 15
+				height = PlayerSpriteHeight - 19
+			case Up:
+				// if (collision_rectangle(x + 4, (y + sprite_height) - 5, (x + sprite_width) - 4, y + 5, obj_interactable, 0, 1))
+				x = p.Pos.X + 4
+				y = p.Pos.Y + 5
+				width = PlayerSpriteWidth - 8
+				height = PlayerSpriteHeight - 5
+			case Left:
+				// if (collision_rectangle(x + (sprite_width / 2), y + 19, x - 15, y + sprite_height, obj_interactable, 0, 1))
+				x = p.Pos.X - 15
+				y = p.Pos.Y + 19
+				width = PlayerSpriteWidth/2 + 15
+				height = PlayerSpriteHeight - 19
+
 		}
-		interactRect := rl.NewRectangle(
-			posX,
-			posY,
-			PlayerSpriteWidth,
-			PlayerBBoxHeight,
-		)
+		interactRect := rl.NewRectangle(x, y, width, height)
 		rl.DrawRectangleLinesEx(interactRect, 1, rl.SkyBlue)
 	}
 }
@@ -140,7 +150,7 @@ func (p *Player) move(input PlayerInput) rl.Vector2 {
 		fps int
 	)
 	if p.Vel == rl.Vector2Zero() {
-		speed = StillMoveSpeed
+		speed = TurnMoveSpeed
 	} else if input.CancelHeld {
 		speed = RunSpeed
 		isRunning = true
@@ -213,14 +223,14 @@ func (p *Player) move(input PlayerInput) rl.Vector2 {
 }
 
 func (p *Player) interact(input PlayerInput) {
-	if !p.IsInteracting && input.MenuHeld {
+	if !p.IsCutscene && input.MenuHeld {
 		// STUB check if area in front is an interactable, if so then set player state to interacting
-		p.IsInteracting = true
+		p.IsCutscene = true
 		p.AnimFrame = 0
 		rl.TraceLog(rl.LogDebug, "player set to interact mode (press X to exit)")
 	// STUB so you can exit interact state, this would normally open up the menu
-	} else if p.IsInteracting && input.CancelHeld {
-		p.IsInteracting = false
+	} else if p.IsCutscene && input.CancelHeld {
+		p.IsCutscene = false
 		rl.TraceLog(rl.LogDebug, "player unset interact mode (press C to re-enter)")
 	}
 }
