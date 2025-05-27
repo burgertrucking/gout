@@ -228,14 +228,26 @@ func (p *Player) calcCheckBBox() rl.Rectangle {
 }
 
 func (p *Player) interact(input PlayerInput) {
-	if !p.IsCutscene && input.MenuHeld {
-		// STUB check if area in front is an interactable, if so then set player state to interacting
-		p.IsCutscene = true
-		p.AnimFrame = 0
-		rl.TraceLog(rl.LogDebug, "player set to interact mode (press X to exit)")
+	if !p.IsCutscene && input.InteractHeld {
+		for i := range len(interactables) {
+			if interactables[i].CheckCollision(p.CheckBBox) {
+				// STUB
+				id := interactables[i].Msg
+				rl.TraceLog(rl.LogDebug, "interactable #%d msg: %s", i, msgs[id])
+
+				// disable player movement
+				p.IsCutscene = true
+				p.AnimFrame = 0
+				drawTestText = true
+				rl.TraceLog(rl.LogDebug, "player set to interact mode (press X to exit)")
+				break
+			}
+		}
 	// STUB so you can exit interact state, this would normally open up the menu
 	} else if p.IsCutscene && input.CancelHeld {
 		p.IsCutscene = false
-		rl.TraceLog(rl.LogDebug, "player unset interact mode (press C to re-enter)")
+		drawTestText = false
+		textIncrement = 0
+		rl.TraceLog(rl.LogDebug, "player unset interact mode")
 	}
 }

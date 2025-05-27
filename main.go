@@ -7,7 +7,11 @@ import (
 // HACK: lmao globals go brr
 var (
 	collisionBlocks []TerrainSolid
+	interactables []Interactable
+	msgs []string // NOTE: this could use a helper method to add a string and return its id, maybe make this a module (or make this a class declared in a room module)
 	drawCollisionHitboxes = false
+	drawTestText = false
+	textIncrement = 0
 )
 const (
 	ResX = 320
@@ -42,12 +46,18 @@ func main() {
 
 	rl.SetTargetFPS(TargetFps)
 
+	// Data
+	const TestString = "* Only the fearless may proceed.\n* Brave ones, foolish ones.\n* Both walk not the middle road."
+	msgs = append(msgs, TestString)
+	const TestStringId MsgId = 0
+
 	// Entities
 	var player Actor = &Player{
 		Texture: rl.LoadTexture("./img/colever.png"),
 		Pos: rl.NewVector2(CollTestX, CollTestY),
 	}
 	addCollisionBlocks()
+	addInteractables(TestStringId)
 
 	// Resources
 	var (
@@ -58,18 +68,14 @@ func main() {
 		textSound = rl.LoadSound("./snd/snd_text1.wav")
 		textBox = rl.LoadTexture("./img/textbox.png")
 		collisionBlockImg = rl.LoadTexture("./img/solidsmall.png") // TEMP
+		interactableBlockImg = rl.LoadTexture("./img/interactable.png")
 	)
 	_ = font // TEMP
 
-	// Data
-	const TestString = "* Only the fearless may proceed.\n* Brave ones, foolish ones.\n* Both walk not the middle road."
-
 	// Variables and Structures
 	var (
-		drawTestText = false
 		drawTestImg = true
 		drawBorders = false
-		textIncrement = 0
 		renderTexture = rl.LoadRenderTexture(ResX, ResY)
 		renderSource = rl.NewRectangle(0, 0, float32(renderTexture.Texture.Width), -float32(renderTexture.Texture.Height))
 		renderDest = rl.NewRectangle(0, 0, float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight()))
@@ -78,14 +84,8 @@ func main() {
 	for !rl.WindowShouldClose() {
 		// Update
 		player.Update()
-		if rl.IsKeyPressed(rl.KeyF) {
-			drawTestText = !drawTestText
-		}
 		if rl.IsKeyPressed(rl.KeyG) {
 			drawTestImg = !drawTestImg
-		}
-		if rl.IsKeyPressed(rl.KeyR) {
-			textIncrement = 0
 		}
 		if rl.IsKeyPressed(rl.KeyV) {
 			drawCollisionHitboxes = !drawCollisionHitboxes
@@ -118,7 +118,6 @@ func main() {
 			if drawTestImg {
 				rl.DrawTexture(screenshot, 0, 0, rl.White)
 			}
-			player.Draw()
 			if drawCollisionHitboxes {
 				for i := range len(collisionBlocks) {
 					rl.DrawTexturePro(
@@ -130,14 +129,25 @@ func main() {
 						rl.White,
 					)
 				}
+				for i := range len(interactables) {
+					rl.DrawTexturePro(
+						interactableBlockImg,
+						rl.NewRectangle(0, 0, TileSize, TileSize),
+						interactables[i].BBox,
+						rl.Vector2Zero(),
+						0,
+						rl.White,
+					)
+				}
 			}
+			player.Draw()
 			if drawTestText {
 				rl.DrawTexturePro(textBox,
 					rl.NewRectangle(0, 0, float32(textBox.Width), float32(textBox.Height)),
 					rl.NewRectangle(TextBoxX, TextBoxY, float32(textBox.Width), float32(textBox.Height)),
 					rl.Vector2Zero(), 0, rl.White,
 				)
-				var strSlice = TestString[:textIncrement + 1]
+				var strSlice = msgs[TestStringId][:textIncrement + 1]
 				rl.DrawTextEx(mono, strSlice, rl.NewVector2(TextStartX, TextStartY), TextSize, 0, rl.White)
 				if textIncrement < len(TestString) - 1 {
 					switch strSlice[textIncrement] {
@@ -222,6 +232,14 @@ func addCollisionBlocks() {
 	})
 	collisionBlocks = append(collisionBlocks, TerrainSolid{
 		BBox: rl.NewRectangle(60, 200, 10*TileSize, TileSize),
+	})
+}
+
+// HACK same here
+func addInteractables(id MsgId) {
+	interactables = append(interactables, Interactable{
+		BBox: rl.NewRectangle(140, 120, 40, 40),
+		Msg: id,
 	})
 }
 

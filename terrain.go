@@ -8,6 +8,26 @@ type Terrain interface {
 	CheckCollision(collider rl.Rectangle) bool
 }
 
+const (
+	TileSize = 20
+)
+
+// enum for tile width multiplier
+type TileWidth int
+const (
+	Single TileWidth = iota + 1
+	Double
+	Triple
+)
+
+// enum for solid type
+type SolidType int
+const (
+	Square SolidType = iota
+	Wide
+	Long
+)
+
 type TerrainSolid struct {
 	BBox rl.Rectangle
 	Type SolidType // NOTE: currently unused
@@ -17,6 +37,15 @@ func (t TerrainSolid) CheckCollision(collider rl.Rectangle) bool {
 	// NOTE: may want to change this to return two different collisions, x and y (for eg. move and slide)
 	return rl.CheckCollisionRecs(collider, t.BBox)
 }
+
+// enum for slope type
+type SlopeType int
+const (
+	UpLeft SlopeType = iota
+	UpRight
+	DownLeft
+	DownRight
+)
 
 type TerrainSlope struct {
 	Pos rl.Vector2
@@ -54,31 +83,15 @@ func (t TerrainSlope) CheckCollision(collider rl.Rectangle) bool {
 	return false // STUB
 }
 
-const (
-	TileSize = 20
-)
+type MsgId int
 
-// enum for tile width multiplier
-type TileWidth int
-const (
-	Single TileWidth = iota + 1
-	Double
-	Triple
-)
+// NOTE: may not be a good idea to tie to terrain "module", maybe make its own module
+// 		 (go through with that collider component idea sometime)
+type Interactable struct {
+	BBox rl.Rectangle
+	Msg MsgId // id of correponding interact message in room
+}
 
-// enum for solid type
-type SolidType int
-const (
-	Square SolidType = iota
-	Wide
-	Long
-)
-
-// enum for slope type
-type SlopeType int
-const (
-	UpLeft SlopeType = iota
-	UpRight
-	DownLeft
-	DownRight
-)
+func (i Interactable) CheckCollision(collider rl.Rectangle) bool {
+	return rl.CheckCollisionRecs(collider, i.BBox) // gg ez
+}
