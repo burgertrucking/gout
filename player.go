@@ -16,37 +16,6 @@ const (
 	PlayerRunFPS = 7 // TEMP need to add run animations
 )
 
-// TEMP default keybindings
-const (
-	KeyAcceptA = rl.KeyZ
-	KeyAcceptB = rl.KeyEnter
-	KeyAcceptC = rl.KeyKpEnter
-	KeyCancelA = rl.KeyX
-	KeyCancelB = rl.KeyLeftShift
-	KeyCancelC = rl.KeyRightShift
-	KeyMenuA = rl.KeyC
-	KeyMenuB = rl.KeyLeftControl
-	KeyMenuC = rl.KeyRightControl
-	// movement didn't have multiple bindings in original but adding wasd for convenience
-	KeyUpA = rl.KeyUp
-	KeyUpB = rl.KeyW
-	KeyDownA = rl.KeyDown
-	KeyDownB = rl.KeyS
-	KeyLeftA = rl.KeyLeft
-	KeyLeftB = rl.KeyA
-	KeyRightA = rl.KeyRight
-	KeyRightB = rl.KeyD
-)
-type InputButton int
-const (
-	KeyAccept InputButton = iota
-	KeyCancel
-	KeyMenu
-	KeyUp
-	KeyDown
-	KeyLeft
-	KeyRight
-)
 
 type Direction int
 const (
@@ -108,14 +77,14 @@ func (p *Player) Draw() {
 func (p *Player) getInputVec() rl.Vector2 {
 	var v rl.Vector2
 	// not sure if movement works exactly like UT, don't have n-key rollover keyboard to test atm
-	if p.checkInput(KeyUp, true) {
+	if CheckInput(KeyUp, true) {
 		v.Y -= 1
-	} else if p.checkInput(KeyDown, true) {
+	} else if CheckInput(KeyDown, true) {
 		v.Y += 1
 	}
-	if p.checkInput(KeyLeft, true) {
+	if CheckInput(KeyLeft, true) {
 		v.X -= 1
-	} else if p.checkInput(KeyRight, true) {
+	} else if CheckInput(KeyRight, true) {
 		v.X += 1
 	}
 	return v
@@ -130,7 +99,7 @@ func (p *Player) move(dir rl.Vector2) rl.Vector2 {
 	)
 	if p.Vel == rl.Vector2Zero() {
 		speed = TurnMoveSpeed
-	} else if p.checkInput(KeyCancel, true) {
+	} else if CheckInput(KeyCancel, true) {
 		speed = RunSpeed
 		isRunning = true
 	} else {
@@ -190,6 +159,7 @@ func (p *Player) move(dir rl.Vector2) rl.Vector2 {
 		}
 	}
 
+	// NOTE may be better as part of a sprite renderer component
 	if newPos != p.Pos {
 		p.FrameCount++
 		if p.FrameCount >= 30/fps {
@@ -247,7 +217,7 @@ func (p *Player) calcCheckBBox() rl.Rectangle {
 }
 
 func (p *Player) interact() {
-	if !p.IsCutscene && p.checkInput(KeyAccept, false) {
+	if !p.IsCutscene && CheckInput(KeyAccept, false) {
 		for i := range len(interactables) {
 			if interactables[i].CheckCollision(p.CheckBBox) {
 				// STUB
@@ -267,12 +237,12 @@ func (p *Player) interact() {
 
 func (p *Player) handleMenu() {
 	// STUB: pressing C should tell you to open the menu, once that's created
-	if !p.IsCutscene && p.checkInput(KeyMenu, false) {
+	if !p.IsCutscene && CheckInput(KeyMenu, false) {
 		p.IsCutscene = true
 		rl.TraceLog(rl.LogDebug, "player set to cutscene mode by opening menu")
 
 	// TEMP normally the menu object would handle telling the player to disable cutscene mode whenever it gets closed
-	} else if p.IsCutscene && (p.checkInput(KeyCancel, false) || p.checkInput(KeyMenu, false)) {
+	} else if p.IsCutscene && (CheckInput(KeyCancel, false) || CheckInput(KeyMenu, false)) {
 		p.IsCutscene = false
 		drawTestText = false // TEMP modifying textwrite global from main.go
 		textIncrement = 0 // TEMP modifying textwrite global from main.go
@@ -280,48 +250,3 @@ func (p *Player) handleMenu() {
 	}
 }
 
-// NOTE: probably best to be a public helper function later on since other objects (eg. menus) will check for input too
-func (p *Player) checkInput(key InputButton, held bool) bool {
-	var (
-		check func(int32) bool
-		keyA int32
-		keyB int32
-		keyC int32
-	)
-	if held {
-		check = rl.IsKeyDown
-	} else {
-		check = rl.IsKeyPressed
-	}
-	switch key {
-		case KeyAccept:
-			keyA = KeyAcceptA
-			keyB = KeyAcceptB
-			keyC = KeyAcceptC
-		case KeyCancel:
-			keyA = KeyCancelA
-			keyB = KeyCancelB
-			keyC = KeyCancelC
-		case KeyMenu:
-			keyA = KeyMenuA
-			keyB = KeyMenuB
-			keyC = KeyMenuC
-		case KeyUp:
-			keyA = KeyUpA
-			keyB = KeyUpB
-			keyC = rl.KeyNull
-		case KeyDown:
-			keyA = KeyDownA
-			keyB = KeyDownB
-			keyC = rl.KeyNull
-		case KeyLeft:
-			keyA = KeyLeftA
-			keyB = KeyLeftB
-			keyC = rl.KeyNull
-		case KeyRight:
-			keyA = KeyRightA
-			keyB = KeyRightB
-			keyC = rl.KeyNull
-	}
-	return check(keyA) || check(keyB) || check(keyC)
-}

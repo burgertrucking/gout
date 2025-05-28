@@ -141,6 +141,7 @@ func main() {
 				}
 			}
 			player.Draw()
+			// NOTE: move this out into a textbox object at some point
 			if drawTestText {
 				rl.DrawTexturePro(textBox,
 					rl.NewRectangle(0, 0, float32(textBox.Width), float32(textBox.Height)),
