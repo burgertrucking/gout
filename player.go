@@ -74,6 +74,10 @@ func (p *Player) Draw() {
 	}
 }
 
+func (p *Player) SetCutsceneMode(setting bool) {
+	p.IsCutscene = setting
+}
+
 func (p *Player) getInputVec() rl.Vector2 {
 	var v rl.Vector2
 	// not sure if movement works exactly like UT, don't have n-key rollover keyboard to test atm
@@ -220,15 +224,11 @@ func (p *Player) interact() {
 	if !p.IsCutscene && CheckInput(KeyAccept, false) {
 		for i := range len(interactables) {
 			if interactables[i].CheckCollision(p.CheckBBox) {
-				// STUB
-				id := interactables[i].Msg
-				rl.TraceLog(rl.LogDebug, "interactable #%d msg: %s", i, msgs[id])
+				textbox.BeginPrinting()
 
 				// disable player movement
 				p.IsCutscene = true
 				p.AnimFrame = 0
-				drawTestText = true
-				rl.TraceLog(rl.LogDebug, "player set to cutscene mode by interacting with object")
 				break
 			}
 		}
@@ -242,10 +242,8 @@ func (p *Player) handleMenu() {
 		rl.TraceLog(rl.LogDebug, "player set to cutscene mode by opening menu")
 
 	// TEMP normally the menu object would handle telling the player to disable cutscene mode whenever it gets closed
-	} else if p.IsCutscene && (CheckInput(KeyCancel, false) || CheckInput(KeyMenu, false)) {
+	} else if p.IsCutscene && CheckInput(KeyMenu, false) {
 		p.IsCutscene = false
-		drawTestText = false // TEMP modifying textwrite global from main.go
-		textIncrement = 0 // TEMP modifying textwrite global from main.go
 		rl.TraceLog(rl.LogDebug, "TEMP player unset cutscene mode from handleMenu()")
 	}
 }

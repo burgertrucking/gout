@@ -9,13 +9,14 @@ var (
 	collisionBlocks []TerrainSolid
 	interactables []Interactable
 	msgs []string // NOTE: this could use a helper method to add a string and return its id, maybe make this a module (or make this a class declared in a room module)
+	player Player
+	textbox TextBox
 	drawCollisionHitboxes = false
-	drawTestText = false
-	textIncrement = 0
 )
 const (
 	ResX = 320
 	ResY = 240
+	TestStringId MsgId = 0
 )
 
 type Actor interface {
@@ -26,12 +27,7 @@ type Actor interface {
 func main() {
 	const (
 		TargetFps = 30
-		TextSize = 16
 		DefaultRenderScale = 2
-		TextStartX = 30
-		TextStartY = 170
-		TextBoxX = 16
-		TextBoxY = 160
 		CollTestX = 100
 		CollTestY = 120
 	)
@@ -49,28 +45,30 @@ func main() {
 	// Data
 	const TestString = "* Only the fearless may proceed.\n* Brave ones, foolish ones.\n* Both walk not the middle road."
 	msgs = append(msgs, TestString)
-	const TestStringId MsgId = 0
 
 	// Entities
-	var player Actor = &Player{
+	player = Player{
 		Texture: rl.LoadTexture("./img/colever.png"),
 		Pos: rl.NewVector2(CollTestX, CollTestY),
+	} 
+	textbox = TextBox{
+		msgIndex: TestStringId,
+		strLen: len(msgs[TestStringId]) - 1,
 	}
 	addCollisionBlocks()
 	addInteractables(TestStringId)
 
 	// Resources
 	var (
-		font = rl.LoadFont("./fnt/DTM-Sans.otf")
-		mono = rl.LoadFont("./fnt/DTM-Mono.otf")
 		screenshot = rl.LoadTexture("./img/collisiontest-clean.png")
 		border = rl.LoadTexture("./img/utborder.png")
-		textSound = rl.LoadSound("./snd/snd_text1.wav")
-		textBox = rl.LoadTexture("./img/textbox.png")
 		collisionBlockImg = rl.LoadTexture("./img/solidsmall.png") // TEMP
 		interactableBlockImg = rl.LoadTexture("./img/interactable.png")
 	)
-	_ = font // TEMP
+	font = rl.LoadFont("./fnt/DTM-Sans.otf")
+	fontMono = rl.LoadFont("./fnt/DTM-Mono.otf")
+	textSound = rl.LoadSound("./snd/snd_text1.wav")
+	textBoxTexture = rl.LoadTexture("./img/textbox.png")
 
 	// Variables and Structures
 	var (
@@ -84,6 +82,7 @@ func main() {
 	for !rl.WindowShouldClose() {
 		// Update
 		player.Update()
+		textbox.Update()
 		if rl.IsKeyPressed(rl.KeyG) {
 			drawTestImg = !drawTestImg
 		}
@@ -141,27 +140,7 @@ func main() {
 				}
 			}
 			player.Draw()
-			// NOTE: move this out into a textbox object at some point
-			if drawTestText {
-				rl.DrawTexturePro(textBox,
-					rl.NewRectangle(0, 0, float32(textBox.Width), float32(textBox.Height)),
-					rl.NewRectangle(TextBoxX, TextBoxY, float32(textBox.Width), float32(textBox.Height)),
-					rl.Vector2Zero(), 0, rl.White,
-				)
-				var strSlice = msgs[TestStringId][:textIncrement + 1]
-				rl.DrawTextEx(mono, strSlice, rl.NewVector2(TextStartX, TextStartY), TextSize, 0, rl.White)
-				if textIncrement < len(TestString) - 1 {
-					switch strSlice[textIncrement] {
-						case ' ':
-						case '*':
-						case '\n':
-							break
-						default:
-							rl.PlaySound(textSound)
-					}
-					textIncrement++
-				}
-			}
+			textbox.Draw()
 		rl.EndTextureMode()
 		rl.BeginDrawing()
 			if drawBorders {
