@@ -31,8 +31,15 @@ type TextBox struct {
 func (t *TextBox) Update() {
 	if t.isPrinting {
 		if t.charsDrawn == t.strLen && CheckInput(KeyAccept, false) {
-			player.SetCutsceneMode(false)
-			t.endPrinting()
+			if t.nextMsgIndex >= 0 {
+				t.msgIndex = t.nextMsgIndex
+				t.nextMsgIndex = msgs.NextMsg[t.msgIndex] // HACK
+				t.charsDrawn = 0
+				t.strLen = len(msgs.Msgs[t.msgIndex]) - 1
+			} else {
+				player.SetCutsceneMode(false)
+				t.endPrinting()
+			}
 		} else if CheckInput(KeyCancel, false) {
 			t.charsDrawn = t.strLen
 		}
@@ -66,8 +73,8 @@ func (t *TextBox) BeginPrinting(index MsgId) {
 	// TODO: add bounds checking in case an invalid id number is here (right now it crashes if you mess it up)
 	t.isPrinting = true
 	t.msgIndex = index
+	t.nextMsgIndex = msgs.NextMsg[index]
 	t.strLen = len(msgs.Msgs[index]) - 1 // HACK: theres gotta be a better way of getting this
-	rl.TraceLog(rl.LogDebug, "began printing message %d with length %d", t.msgIndex, t.strLen)
 }
 
 func (t *TextBox) endPrinting() {

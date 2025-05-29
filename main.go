@@ -43,8 +43,12 @@ func main() {
 	rl.SetTargetFPS(TargetFps)
 
 	// Data
-	const TestString = "* Only the fearless may proceed.\n* Brave ones, foolish ones.\n* Both walk not the middle road."
-	msgId = msgs.AddMessage(TestString, -1)
+	const TestString1 = "* Only the fearless may proceed.\n* Brave ones, foolish ones.\n* Both walk not the middle road."
+	const TestString2 = "* oh... wait... i dont normally\n  sound anything like that...\n* umm..."
+	const TestString3 = "* sorry... i'll be quiet now"
+	msgId = msgs.AddMessage(TestString1, false)
+	msgs.AddMessage(TestString2, false)
+	msgs.AddMessage(TestString3, true)
 
 	// Entities
 	player = Player{

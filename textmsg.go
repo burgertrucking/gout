@@ -15,14 +15,20 @@ type TextMsgs struct {
 	MaxLen MsgId // equivalent to len() on one of the arrays; they should be the same
 }
 
-func (m *TextMsgs) AddMessage(msg string, nextMsg MsgId) MsgId {
+func (m *TextMsgs) AddMessage(msg string, isLastMsg bool) MsgId {
 	index := m.Len
+	var nextMsg MsgId
+	if !isLastMsg {
+		nextMsg = index + 1
+	} else {
+		nextMsg = -1
+	}
 	if m.Len < m.MaxLen {
 		m.Msgs[index] = msg
 		m.NextMsg[index] = nextMsg
 	} else {
 		m.Msgs = append(m.Msgs, msg)
-		m.NextMsg = append(m.NextMsg, nextMsg)
+		m.NextMsg= append(m.NextMsg, nextMsg)
 	}
 	m.Len++
 	m.MaxLen++
