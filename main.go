@@ -9,7 +9,7 @@ var (
 	collisionBlocks []TerrainSolid
 	interactables []Interactable
 	msgs TextMsgs
-	msgId MsgId
+	msgIdA, msgIdB, msgIdC MsgId
 	player Player
 	textbox TextBox
 	drawCollisionHitboxes = false
@@ -43,12 +43,18 @@ func main() {
 	rl.SetTargetFPS(TargetFps)
 
 	// Data
-	const TestString1 = "* Only the fearless may proceed.\n* Brave ones, foolish ones.\n* Both walk not the middle road."
-	const TestString2 = "* oh... wait... i dont normally\n  sound anything like that...\n* umm..."
-	const TestString3 = "* sorry... i'll be quiet now"
-	msgId = msgs.AddMessage(TestString1, false)
-	msgs.AddMessage(TestString2, false)
-	msgs.AddMessage(TestString3, true)
+	const MsgA1 = "* Only the fearless may proceed.\n* Brave ones, foolish ones.\n* Both walk not the middle road."
+	const MsgA2 = "* oh... wait... i don't normally\n  sound anything like that...\n* umm..."
+	const MsgA3 = "* sorry... i'll be quiet now"
+	const MsgB1 = "* oh... am i in the way?"
+	const MsgB2 = "* sorry... i've fallen and i\n  can't get up...\n* can you find a way around?"
+	const MsgC = "* i heard the corner collision\n  is kinda bad... maybe try that"
+	msgIdA = msgs.AddMessage(MsgA1, false)
+	msgs.AddMessage(MsgA2, false)
+	msgs.AddMessage(MsgA3, true)
+	msgIdB = msgs.AddMessage(MsgB1, false)
+	msgs.AddMessage(MsgB2, true)
+	msgIdC = msgs.AddMessage(MsgC, true)
 
 	// Entities
 	player = Player{
@@ -56,7 +62,7 @@ func main() {
 		Pos: rl.NewVector2(CollTestX, CollTestY),
 	} 
 	addCollisionBlocks()
-	addInteractables(msgId)
+	addInteractables(msgIdA, msgIdB, msgIdC)
 
 	// Resources
 	var (
@@ -216,10 +222,10 @@ func addCollisionBlocks() {
 }
 
 // HACK same here
-func addInteractables(id MsgId) {
+func addInteractables(id ...MsgId) {
 	interactables = append(interactables, Interactable{
 		BBox: rl.NewRectangle(145, 125, 30, 30),
-		Msg: id,
+		Msgs: id,
 		IsSolid: true,
 	})
 }

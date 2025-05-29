@@ -33,7 +33,7 @@ type TerrainSolid struct {
 	Type SolidType // NOTE: currently unused
 }
 
-func (t TerrainSolid) CheckCollision(collider rl.Rectangle) bool {
+func (t *TerrainSolid) CheckCollision(collider rl.Rectangle) bool {
 	// NOTE: may want to change this to return two different collisions, x and y (for eg. move and slide)
 	return rl.CheckCollisionRecs(collider, t.BBox)
 }
@@ -52,7 +52,7 @@ type TerrainSlope struct {
 	Type SlopeType
 }
 
-func (t TerrainSlope) CheckCollision(collider rl.Rectangle) bool {
+func (t *TerrainSlope) CheckCollision(collider rl.Rectangle) bool {
 	// var point, p1, p2, p3 rl.Vector2
 	// switch t.Type {
 	// 	case UpLeft:
@@ -87,11 +87,21 @@ func (t TerrainSlope) CheckCollision(collider rl.Rectangle) bool {
 // 		 (go through with that collider component idea sometime)
 type Interactable struct {
 	BBox rl.Rectangle
-	Msg MsgId // id of correponding interact message in room
+	Msgs []MsgId // id of correponding interact message in room
+	TimesInteracted int // show a different message if interacted with multiple times. NOTE: may be better implemented as a flag within the room
 	IsSolid bool // some interactables can be walked through
 }
 
-func (i Interactable) CheckCollision(collider rl.Rectangle) bool {
+func (i *Interactable) CheckCollision(collider rl.Rectangle) bool {
 	// NOTE: may want to sort interactables via solid/non and have player do bounds checking rather than check the bool each time
 	return rl.CheckCollisionRecs(collider, i.BBox) && i.IsSolid
+}
+
+func (i *Interactable) IncrementTimesInteracted() {
+	if i.TimesInteracted < len(i.Msgs) - 1 {
+		i.TimesInteracted++
+		rl.TraceLog(rl.LogDebug, "Interactable.IncrementTimesInteracted: Increased to %d", i.TimesInteracted)
+	} else {
+		rl.TraceLog(rl.LogWarning, "Interactable.IncrementTimesInteracted: Tried to increase beyond max number of messages")
+	}
 }

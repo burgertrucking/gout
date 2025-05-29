@@ -44,6 +44,7 @@ func (t *TextBox) Update() {
 			t.charsDrawn = t.strLen
 		}
 	}
+	// TODO: implement text skipping by pressing menu
 }
 
 func (t *TextBox) Draw() {
