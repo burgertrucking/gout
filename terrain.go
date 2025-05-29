@@ -83,8 +83,6 @@ func (t TerrainSlope) CheckCollision(collider rl.Rectangle) bool {
 	return false // STUB
 }
 
-type MsgId int
-
 // NOTE: may not be a good idea to tie to terrain "module", maybe make its own module
 // 		 (go through with that collider component idea sometime)
 type Interactable struct {

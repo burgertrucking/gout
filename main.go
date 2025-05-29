@@ -8,7 +8,8 @@ import (
 var (
 	collisionBlocks []TerrainSolid
 	interactables []Interactable
-	msgs []string // NOTE: this could use a helper method to add a string and return its id, maybe make this a module (or make this a class declared in a room module)
+	msgs TextMsgs
+	msgId MsgId
 	player Player
 	textbox TextBox
 	drawCollisionHitboxes = false
@@ -16,7 +17,6 @@ var (
 const (
 	ResX = 320
 	ResY = 240
-	TestStringId MsgId = 0
 )
 
 type Actor interface {
@@ -44,19 +44,15 @@ func main() {
 
 	// Data
 	const TestString = "* Only the fearless may proceed.\n* Brave ones, foolish ones.\n* Both walk not the middle road."
-	msgs = append(msgs, TestString)
+	msgId = msgs.AddMessage(TestString, -1)
 
 	// Entities
 	player = Player{
 		Texture: rl.LoadTexture("./img/colever.png"),
 		Pos: rl.NewVector2(CollTestX, CollTestY),
 	} 
-	textbox = TextBox{
-		msgIndex: TestStringId,
-		strLen: len(msgs[TestStringId]) - 1,
-	}
 	addCollisionBlocks()
-	addInteractables(TestStringId)
+	addInteractables(msgId)
 
 	// Resources
 	var (

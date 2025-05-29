@@ -224,7 +224,7 @@ func (p *Player) interact() {
 	if !p.IsCutscene && CheckInput(KeyAccept, false) {
 		for i := range len(interactables) {
 			if interactables[i].CheckCollision(p.CheckBBox) {
-				textbox.BeginPrinting()
+				textbox.BeginPrinting(MsgId(msgId))
 
 				// disable player movement
 				p.IsCutscene = true

@@ -22,6 +22,7 @@ var (
 
 type TextBox struct {
 	msgIndex MsgId
+	nextMsgIndex MsgId
 	charsDrawn int
 	strLen int
 	isPrinting bool
@@ -45,7 +46,7 @@ func (t *TextBox) Draw() {
 			rl.NewRectangle(TextBoxX, TextBoxY, float32(textBoxTexture.Width), float32(textBoxTexture.Height)),
 			rl.Vector2Zero(), 0, rl.White,
 		)
-		var strSlice = msgs[t.msgIndex][:t.charsDrawn + 1]
+		var strSlice = msgs.Msgs[t.msgIndex][:t.charsDrawn + 1]
 		rl.DrawTextEx(fontMono, strSlice, rl.NewVector2(TextStartX, TextStartY), TextSize, 0, rl.White)
 		if t.charsDrawn < t.strLen {
 			switch strSlice[t.charsDrawn] {
@@ -61,8 +62,12 @@ func (t *TextBox) Draw() {
 	}
 }
 
-func (t *TextBox) BeginPrinting() {
+func (t *TextBox) BeginPrinting(index MsgId) {
+	// TODO: add bounds checking in case an invalid id number is here (right now it crashes if you mess it up)
 	t.isPrinting = true
+	t.msgIndex = index
+	t.strLen = len(msgs.Msgs[index]) - 1 // HACK: theres gotta be a better way of getting this
+	rl.TraceLog(rl.LogDebug, "began printing message %d with length %d", t.msgIndex, t.strLen)
 }
 
 func (t *TextBox) endPrinting() {
