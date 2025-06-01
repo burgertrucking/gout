@@ -1,4 +1,4 @@
-package main
+package game
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -132,7 +132,7 @@ func (p *Player) move(dir rl.Vector2) rl.Vector2 {
 	// FIXME: idk about bbox duplication here, make collision code better instead
 	newBBoxX := rl.NewRectangle(newPos.X, p.Pos.Y + PlayerBBoxYOffset, PlayerSpriteWidth, PlayerBBoxHeight)
 	newBBoxY := rl.NewRectangle(p.Pos.X, newPos.Y + PlayerBBoxYOffset, PlayerSpriteWidth, PlayerBBoxHeight)
-	for i := range len(collisionBlocks) {
+	for i := 0; i < len(collisionBlocks); i++ {
 		if collisionBlocks[i].CheckCollision(newBBoxX) {
 			switch dir.X {
 				case -1:
@@ -154,7 +154,7 @@ func (p *Player) move(dir rl.Vector2) rl.Vector2 {
 	}
 
 	// HACK: lots of repeated code, unnecessary re-checking, could be a good idea to just overlay a collisionblock on top of an actor
-	for i := range len(interactables) {
+	for i := 0; i < len(interactables); i++ {
 		if interactables[i].CheckCollision(newBBoxX) {
 			newPos.X = p.Pos.X
 		}
@@ -222,7 +222,7 @@ func (p *Player) calcCheckBBox() rl.Rectangle {
 
 func (p *Player) interact() {
 	if !p.IsCutscene && CheckInput(KeyAccept, false) {
-		for i := range len(interactables) {
+		for i := 0; i < len(interactables); i++ {
 			if interactables[i].CheckCollision(p.CheckBBox) {
 				textbox.BeginPrinting(interactables[i].Msgs[interactables[i].TimesInteracted])
 				interactables[i].IncrementTimesInteracted()
