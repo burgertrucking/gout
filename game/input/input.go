@@ -1,4 +1,4 @@
-package game
+package input
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"

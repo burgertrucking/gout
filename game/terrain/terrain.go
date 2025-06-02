@@ -1,16 +1,22 @@
-package game
+package terrain
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"gout/game/textmsg"
+)
+
+// TEMP globals used in other packages
+var (
+	CollisionBlocks []TerrainSolid
+	Interactables []Interactable
+)
+const (
+	TileSize = 20
 )
 
 type Terrain interface {
 	CheckCollision(collider rl.Rectangle) bool
 }
-
-const (
-	TileSize = 20
-)
 
 // enum for tile width multiplier
 type TileWidth int
@@ -87,7 +93,7 @@ func (t *TerrainSlope) CheckCollision(collider rl.Rectangle) bool {
 // 		 (go through with that collider component idea sometime)
 type Interactable struct {
 	BBox rl.Rectangle
-	Msgs []MsgId // id of correponding interact message in room
+	Msgs []textmsg.MsgId // id of correponding interact message in room
 	TimesInteracted int // show a different message if interacted with multiple times. NOTE: may be better implemented as a flag within the room
 	IsSolid bool // some interactables can be walked through
 }

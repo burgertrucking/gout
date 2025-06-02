@@ -1,7 +1,13 @@
-package game
+package textmsg
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
+)
+
+// TEMP globals used in other packages
+var (
+	Msgs TextMsgs
+	MsgIdA, MsgIdB, MsgIdC MsgId
 )
 
 type MsgId int

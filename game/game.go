@@ -2,21 +2,16 @@ package game
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"gout/game/globals"
+	"gout/game/player"
+	"gout/game/terrain"
+	"gout/game/textmsg"
+	"gout/game/textbox"
 )
 
-// HACK: lmao globals go brr
-var (
-	collisionBlocks []TerrainSolid
-	interactables []Interactable
-	msgs TextMsgs
-	msgIdA, msgIdB, msgIdC MsgId
-	player Player
-	textbox TextBox
-	drawCollisionHitboxes = false
-)
 const (
-	ResX = 320
-	ResY = 240
+	resX = 320
+	resY = 240
 )
 
 type Actor interface {
@@ -35,7 +30,7 @@ func Run() {
 	rl.SetTraceLogLevel(rl.LogDebug)
 	rl.SetConfigFlags(rl.FlagWindowResizable)
 
-	rl.InitWindow(ResX*DefaultRenderScale, ResY*DefaultRenderScale, "ut thing")
+	rl.InitWindow(resX*DefaultRenderScale, resY*DefaultRenderScale, "ut thing")
 	defer rl.CloseWindow()
 	rl.InitAudioDevice()
 	defer rl.CloseAudioDevice()
@@ -49,20 +44,20 @@ func Run() {
 	const MsgB1 = "* oh... am i in the way?"
 	const MsgB2 = "* sorry... i've fallen and i\n  can't get up...\n* can you find a way around?"
 	const MsgC = "* i heard the corner collision\n  is kinda bad... maybe try that"
-	msgIdA = msgs.AddMessage(MsgA1, false)
-	msgs.AddMessage(MsgA2, false)
-	msgs.AddMessage(MsgA3, true)
-	msgIdB = msgs.AddMessage(MsgB1, false)
-	msgs.AddMessage(MsgB2, true)
-	msgIdC = msgs.AddMessage(MsgC, true)
+	textmsg.MsgIdA = textmsg.Msgs.AddMessage(MsgA1, false)
+	textmsg.Msgs.AddMessage(MsgA2, false)
+	textmsg.Msgs.AddMessage(MsgA3, true)
+	textmsg.MsgIdB = textmsg.Msgs.AddMessage(MsgB1, false)
+	textmsg.Msgs.AddMessage(MsgB2, true)
+	textmsg.MsgIdC = textmsg.Msgs.AddMessage(MsgC, true)
 
 	// Entities
-	player = Player{
+	player.MyPlayer = player.Player{
 		Texture: rl.LoadTexture("./img/colever.png"),
 		Pos: rl.NewVector2(CollTestX, CollTestY),
 	} 
 	addCollisionBlocks()
-	addInteractables(msgIdA, msgIdB, msgIdC)
+	addInteractables(textmsg.MsgIdA, textmsg.MsgIdB, textmsg.MsgIdC)
 
 	// Resources
 	var (
@@ -71,29 +66,29 @@ func Run() {
 		collisionBlockImg = rl.LoadTexture("./img/solidsmall.png") // TEMP
 		interactableBlockImg = rl.LoadTexture("./img/interactable.png")
 	)
-	font = rl.LoadFont("./fnt/DTM-Sans.otf")
-	fontMono = rl.LoadFont("./fnt/DTM-Mono.otf")
-	textSound = rl.LoadSound("./snd/snd_text1.wav")
-	textBoxTexture = rl.LoadTexture("./img/textbox.png")
+	textbox.Font = rl.LoadFont("./fnt/DTM-Sans.otf")
+	textbox.FontMono = rl.LoadFont("./fnt/DTM-Mono.otf")
+	textbox.TextSound = rl.LoadSound("./snd/snd_text1.wav")
+	textbox.TextBoxTexture = rl.LoadTexture("./img/textbox.png")
 
 	// Variables and Structures
 	var (
 		drawTestImg = true
 		drawBorders = false
-		renderTexture = rl.LoadRenderTexture(ResX, ResY)
+		renderTexture = rl.LoadRenderTexture(resX, resY)
 		renderSource = rl.NewRectangle(0, 0, float32(renderTexture.Texture.Width), -float32(renderTexture.Texture.Height))
 		renderDest = rl.NewRectangle(0, 0, float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight()))
 	)
 
 	for !rl.WindowShouldClose() {
 		// Update
-		player.Update()
-		textbox.Update()
+		player.MyPlayer.Update()
+		textbox.MyTextbox.Update()
 		if rl.IsKeyPressed(rl.KeyG) {
 			drawTestImg = !drawTestImg
 		}
 		if rl.IsKeyPressed(rl.KeyV) {
-			drawCollisionHitboxes = !drawCollisionHitboxes
+			globals.DrawCollisionHitboxes = !globals.DrawCollisionHitboxes
 		}
 		if rl.IsKeyPressed(rl.KeyB) {
 			// TODO make this change instantaneous (fullscreen resolution detecting is finicky, so need to workaround)
@@ -123,30 +118,30 @@ func Run() {
 			if drawTestImg {
 				rl.DrawTexture(screenshot, 0, 0, rl.White)
 			}
-			if drawCollisionHitboxes {
-				for i := 0; i < len(collisionBlocks); i++ {
+			if globals.DrawCollisionHitboxes {
+				for i := 0; i < len(terrain.CollisionBlocks); i++ {
 					rl.DrawTexturePro(
 						collisionBlockImg,
-						rl.NewRectangle(0, 0, TileSize, TileSize),
-						collisionBlocks[i].BBox,
+						rl.NewRectangle(0, 0, terrain.TileSize, terrain.TileSize),
+						terrain.CollisionBlocks[i].BBox,
 						rl.Vector2Zero(),
 						0,
 						rl.White,
 					)
 				}
-				for i := 0; i < len(interactables); i++ {
+				for i := 0; i < len(terrain.Interactables); i++ {
 					rl.DrawTexturePro(
 						interactableBlockImg,
-						rl.NewRectangle(0, 0, TileSize, TileSize),
-						interactables[i].BBox,
+						rl.NewRectangle(0, 0, terrain.TileSize, terrain.TileSize),
+						terrain.Interactables[i].BBox,
 						rl.Vector2Zero(),
 						0,
 						rl.ColorAlpha(rl.White, 0.8),
 					)
 				}
 			}
-			player.Draw()
-			textbox.Draw()
+			player.MyPlayer.Draw()
+			textbox.MyTextbox.Draw()
 		rl.EndTextureMode()
 		rl.BeginDrawing()
 			if drawBorders {
@@ -165,65 +160,65 @@ func Run() {
 
 // HACK: declaring collision blocks individually is kinda bad, and so is setting the sizes individually (type doesnt do anything)
 func addCollisionBlocks() {
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(40, 180, TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(40, 180, terrain.TileSize, terrain.TileSize),
 		// Type: SolidType(Single),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(20, 160, 2*TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(20, 160, 2*terrain.TileSize, terrain.TileSize),
 		// Type: SolidType(Double),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(20, 100, 2*TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(20, 100, 2*terrain.TileSize, terrain.TileSize),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(40, 80, TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(40, 80, terrain.TileSize, terrain.TileSize),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(40, 80, TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(40, 80, terrain.TileSize, terrain.TileSize),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(140, 80, TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(140, 80, terrain.TileSize, terrain.TileSize),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(160, 80, TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(160, 80, terrain.TileSize, terrain.TileSize),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(140, 100, 2*TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(140, 100, 2*terrain.TileSize, terrain.TileSize),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(140, 160, 2*TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(140, 160, 2*terrain.TileSize, terrain.TileSize),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(140, 180, TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(140, 180, terrain.TileSize, terrain.TileSize),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(160, 180, TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(160, 180, terrain.TileSize, terrain.TileSize),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(260, 80, TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(260, 80, terrain.TileSize, terrain.TileSize),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(260, 100, 2*TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(260, 100, 2*terrain.TileSize, terrain.TileSize),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(260, 160, 2*TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(260, 160, 2*terrain.TileSize, terrain.TileSize),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(260, 180, TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(260, 180, terrain.TileSize, terrain.TileSize),
 	})
 	// these are room-wide blocks in the original, instead replaced with effective length
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(60, 60, 10*TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(60, 60, 10*terrain.TileSize, terrain.TileSize),
 	})
-	collisionBlocks = append(collisionBlocks, TerrainSolid{
-		BBox: rl.NewRectangle(60, 200, 10*TileSize, TileSize),
+	terrain.CollisionBlocks = append(terrain.CollisionBlocks, terrain.TerrainSolid{
+		BBox: rl.NewRectangle(60, 200, 10*terrain.TileSize, terrain.TileSize),
 	})
 }
 
 // HACK same here
-func addInteractables(id ...MsgId) {
-	interactables = append(interactables, Interactable{
+func addInteractables(id ...textmsg.MsgId) {
+	terrain.Interactables = append(terrain.Interactables, terrain.Interactable{
 		BBox: rl.NewRectangle(145, 125, 30, 30),
 		Msgs: id,
 		IsSolid: true,
@@ -252,12 +247,12 @@ func calcRenderDest(width int, height int, nearest bool) rl.Rectangle {
 	} else {
 		var scale int
 		if isLandscape {
-			scale = height / ResY
+			scale = height / resY
 		} else {
-			scale = height / ResX
+			scale = height / resX
 		}
-		renderWidth = float32(ResX*scale)
-		renderHeight = float32(ResY*scale)
+		renderWidth = float32(resX*scale)
+		renderHeight = float32(resY*scale)
 	}
 	widthPadding = float32((width - int(renderWidth))/2)
 	heightPadding = float32((height - int(renderHeight))/2)
