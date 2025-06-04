@@ -78,7 +78,14 @@ func (t *TextBox) Draw() {
 }
 
 func (t *TextBox) BeginPrinting(index textmsg.MsgId) {
-	// TODO: add bounds checking in case an invalid id number is here (right now it crashes if you mess it up)
+	if t.isPrinting {
+		rl.TraceLog(rl.LogWarning, "textbox.BeginPrinting: Attempted to begin printing while textbox is already open, returning early")
+		return
+	}
+	if index >= textmsg.Msgs.Len {
+		rl.TraceLog(rl.LogWarning, "textbox.BeginPrinting: Invalid message ID (out of bounds), returning early")
+		return
+	}
 	t.isPrinting = true
 	t.msgIndex = index
 	t.nextMsgIndex = textmsg.Msgs.NextMsg[index]
