@@ -120,17 +120,50 @@ func (p *Player) move(dir rl.Vector2) rl.Vector2 {
 	} else {
 		speed = MoveSpeed
 	}
-	// TEMP this is not how the original handles facing directions
-	if dir.Y > 0 {
-		p.Facing = FaceDown
-	} else if dir.Y < 0 {
-		p.Facing = FaceUp
-	} else if dir.X < 0 {
-		p.Facing = FaceLeft
-	} else if dir.X > 0 {
-		p.Facing = FaceRight
+	// handle turning
+	// TODO: try to simplify algorithm, too many hardcoded cases
+	switch p.Facing {
+		case FaceDown:
+			if dir.Y < 0 {
+				p.Facing = FaceUp
+			} else if dir.Y == 0 {
+				if dir.X < 0 {
+					p.Facing = FaceLeft
+				} else if dir.X > 0 {
+					p.Facing = FaceRight
+				}
+			}
+		case FaceUp:
+			if dir.Y > 0 {
+				p.Facing = FaceDown
+			} else if dir.Y == 0 {
+				if dir.X < 0 {
+					p.Facing = FaceLeft
+				} else if dir.X > 0 {
+					p.Facing = FaceRight
+				}
+			}
+		case FaceRight:
+			if dir.X < 0 {
+				p.Facing = FaceLeft
+			} else if dir.X == 0 {
+				if dir.Y < 0 {
+					p.Facing = FaceUp
+				} else if dir.Y > 0 {
+					p.Facing = FaceDown
+				}
+			}
+		case FaceLeft:
+			if dir.X > 0 {
+				p.Facing = FaceRight
+			} else if dir.X == 0 {
+				if dir.Y < 0 {
+					p.Facing = FaceUp
+				} else if dir.Y > 0 {
+					p.Facing = FaceDown
+				}
+			}
 	}
-
 	// NOTE may want to make animations its own function, or even its own module
 	if isRunning {
 		fps = PlayerRunFPS
